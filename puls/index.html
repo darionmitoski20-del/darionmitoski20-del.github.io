@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Пулс — крипто сигнали</title>
-<meta name="claude:search" content="Прототип на апликација за крипто сигнали за десет коини (BTC, ETH, SOL, BNB, XRP, DOGE, ADA, AVAX, LINK, LTC). За секоја коина и временска рамка дава одлука long, short или чекај, со влез, стоп, цели и причини од тренд, моментум, волатилност и волумен. Темен графикон со свеќи и линии за нивоата, плус тест на скриени 30% од податоците со двојни трошоци, kill switch со лимити за ризик и симулирана пробна сметка, дневник на тестирани идеи и статистика на испратените сигнали од Telegram ботот.">
+<meta name="claude:search" content="Прототип на апликација за крипто сигнали за единаесет коини (BTC, ETH, SOL, BNB, XRP, DOGE, ADA, AVAX, LINK, LTC, PEPE). За секоја коина и временска рамка дава одлука long, short или чекај, со влез, стоп, цели и причини од тренд, моментум, волатилност и волумен. Темен графикон со свеќи и линии за нивоата, плус тест на скриени 30% од податоците со двојни трошоци, kill switch со лимити за ризик и симулирана пробна сметка, дневник на тестирани идеи и статистика на испратените сигнали од Telegram ботот.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -188,15 +188,15 @@ footer p{margin:0 0 6px;max-width:80ch}
 
 <script>
 {
-const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['SOL','Solana'],['BNB','BNB'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['AVAX','Avalanche'],['LINK','Chainlink'],['LTC','Litecoin']];
+const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['SOL','Solana'],['BNB','BNB'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['AVAX','Avalanche'],['LINK','Chainlink'],['LTC','Litecoin'],['PEPE','Pepe']];
 const TFS=[['15m','15 мин',9e5],['1h','1 ч',36e5],['4h','4 ч',144e5],['1d','1 ден',864e5]];
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
-const DEMO={BTC:95000,ETH:3300,SOL:180,BNB:800,XRP:2.2,DOGE:0.3,ADA:0.8,AVAX:35,LINK:20,LTC:100};
+const DEMO={BTC:95000,ETH:3300,SOL:180,BNB:800,XRP:2.2,DOGE:0.3,ADA:0.8,AVAX:35,LINK:20,LTC:100,PEPE:0.00001};
 const BARS=1000,SPLIT=0.7,FEE=0.002,START=10000,WEEK=7*864e5;
 let coin='BTC',tf='1h',data={},live=false,timer;
 
 const $=id=>document.getElementById(id);
-const fmt=p=>p==null?'—':p.toLocaleString('en-US',{minimumFractionDigits:p>=100?2:4,maximumFractionDigits:p>=100?2:4});
+const fmt=p=>p==null?'—':p>=1?p.toLocaleString('en-US',{minimumFractionDigits:p>=100?2:4,maximumFractionDigits:p>=100?2:4}):p.toLocaleString('en-US',{minimumSignificantDigits:4,maximumSignificantDigits:4});
 const usd=x=>'$'+Math.round(x).toLocaleString('en-US');
 const pct=x=>(x>=0?'+':'')+x.toFixed(2)+'%';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

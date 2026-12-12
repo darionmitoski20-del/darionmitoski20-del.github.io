@@ -1,17 +1,18 @@
 // Пулс · Telegram бот
-// Секои 15 минути (GitHub Actions) ги проверува 10-те коини на 4 рамки
+// Секои 15 минути (GitHub Actions) ги проверува 11-те коини на 4 рамки
 // и праќа порака само за НОВ сигнал што го поминал тестот на скриени податоци.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators, verdict, IDEAS, sim, stats, judge, SPLIT} from './logic.mjs';
 
-const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC'];
+const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC', 'PEPE'];
 const TFS = [['15m', '15 мин'], ['1h', '1 ч'], ['4h', '4 ч'], ['1d', '1 ден']];
 const HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com', 'https://api.binance.us'];
 const STATE = new URL('./state.json', import.meta.url);
 const SITE = 'https://darionmitoski20-del.github.io/puls/';
 const {TELEGRAM_TOKEN: TOKEN, TELEGRAM_CHAT_ID: CHAT, TEST} = process.env;
 
-const fmt = p => p.toLocaleString('en-US', {minimumFractionDigits: p >= 100 ? 2 : 4, maximumFractionDigits: p >= 100 ? 2 : 4});
+const fmt = p => p >= 1 ? p.toLocaleString('en-US', {minimumFractionDigits: p >= 100 ? 2 : 4, maximumFractionDigits: p >= 100 ? 2 : 4})
+  : p.toLocaleString('en-US', {minimumSignificantDigits: 4, maximumSignificantDigits: 4});
 const chg = (a, b) => { const x = (b / a - 1) * 100; return (x >= 0 ? '+' : '') + x.toFixed(1).replace('.', ',') + '%'; };
 
 async function load(sym, tf) {
