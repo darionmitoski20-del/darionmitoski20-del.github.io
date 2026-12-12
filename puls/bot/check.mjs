@@ -4,7 +4,7 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators, verdict, IDEAS, sim, stats, judge, SPLIT} from './logic.mjs';
 
-const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC', 'PEPE'];
+const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC', 'ENA'];
 const TFS = [['15m', '15 мин'], ['1h', '1 ч'], ['4h', '4 ч'], ['1d', '1 ден']];
 const HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com', 'https://api.binance.us'];
 const STATE = new URL('./state.json', import.meta.url);
