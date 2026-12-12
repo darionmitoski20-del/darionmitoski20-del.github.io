@@ -30,11 +30,24 @@ async function load(sym, tf) {
 }
 
 async function send(text) {
-  const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({chat_id: CHAT, text, disable_web_page_preview: true}),
-  });
-  if (!r.ok) throw new Error('Telegram: ' + r.status + ' ' + await r.text());
+  // до 3 обиди: мрежата на GitHub понекогаш не стигнува до Telegram од прв пат
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({chat_id: CHAT, text, disable_web_page_preview: true}),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (r.ok) return;
+      const err = r.status + ' ' + await r.text();
+      if (r.status < 500) throw Object.assign(new Error('Telegram: ' + err), {fatal: true});
+      throw new Error('Telegram: ' + err);
+    } catch (e) {
+      if (e.fatal || i === 3) throw e;
+      console.log(`Telegram обид ${i} не успеа (${e.cause?.code || e.message}), пробувам пак…`);
+      await new Promise(r => setTimeout(r, 3000 * i));
+    }
+  }
 }
 
 function message(coin, tfName, v, so) {
