@@ -79,9 +79,31 @@ function message(coin, tfName, v, so) {
 if (!TOKEN || !CHAT) { console.log('Недостасуваат TELEGRAM_TOKEN или TELEGRAM_CHAT_ID во GitHub Secrets.'); process.exit(1); }
 
 if (TEST === 'true') {
-  await send('✅ Пулс ботот е поврзан. Ќе добиваш порака кога ќе се појави нов сигнал што го поминал тестот на скриени податоци.');
-  console.log('Пробната порака е испратена.');
-  process.exit(0);
+  try {
+    await send('✅ Пулс ботот е поврзан. Ќе добиваш порака кога ќе се појави нов сигнал што го поминал тестот на скриени податоци.');
+    console.log('Пробната порака е испратена.');
+    process.exit(0);
+  } catch (e) {
+    if (!/chat not found/.test(e.message)) throw e;
+    // Погрешен TELEGRAM_CHAT_ID: го бараме точниот кај тие што му пишале на ботот
+    const tg = m => fetch(`https://api.telegram.org/bot${TOKEN}/${m}`).then(r => r.json());
+    const me = await tg('getMe');
+    console.log(`TELEGRAM_CHAT_ID не е точен за ботот @${me.result?.username}.`);
+    const ups = (await tg('getUpdates')).result || [];
+    const chats = [...new Map(ups.map(u => u.message?.chat).filter(Boolean).map(c => [c.id, c])).values()];
+    if (!chats.length) {
+      console.log(`Никој не му пишал на @${me.result?.username} во последните 24 часа. Отвори го ботот во Telegram, притисни Start и пушти ја пробата пак.`);
+      process.exit(1);
+    }
+    for (const c of chats) {
+      await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({chat_id: c.id, text: `👋 Пулс ботот те најде!\nТвојот точен TELEGRAM_CHAT_ID е:\n\n${c.id}\n\nСтави го овој број во GitHub → Settings → Secrets → TELEGRAM_CHAT_ID и пушти ја пробата пак.`}),
+      });
+    }
+    console.log(`Точното ID е испратено во Telegram на ${chats.length} разговор(и). Провери го Telegram.`);
+    process.exit(1);
+  }
 }
 
 let state = {};
