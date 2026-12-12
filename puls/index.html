@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Пулс — крипто сигнали</title>
-<meta name="claude:search" content="Прототип на апликација за крипто сигнали за единаесет коини (BTC, ETH, SOL, BNB, XRP, DOGE, ADA, AVAX, LINK, LTC, ENA). За секоја коина и временска рамка дава одлука long, short или чекај, со влез, стоп, цели и причини од тренд, моментум, волатилност и волумен. Темен графикон со свеќи и линии за нивоата, плус тест на скриени 30% од податоците со двојни трошоци, kill switch со лимити за ризик и симулирана пробна сметка, дневник на тестирани идеи и статистика на испратените сигнали од Telegram ботот.">
+<meta name="claude:search" content="Прототип на апликација за крипто сигнали за единаесет коини (BTC, ETH, SOL, BNB, XRP, DOGE, ADA, AVAX, LINK, LTC, ENA) и пет акции (AAPL, NVDA, TSLA, MSFT, SPY). За секоја коина и временска рамка дава одлука long, short или чекај, со влез, стоп, цели и причини од тренд, моментум, волатилност и волумен. Темен графикон со свеќи и линии за нивоата, плус тест на скриени 30% од податоците со двојни трошоци, kill switch со лимити за ризик и симулирана пробна сметка, дневник на тестирани идеи и статистика на испратените сигнали од Telegram ботот.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +42,7 @@ header{padding:20px 0 8px}
     <div class="logo">Пулс<b>.</b> <span class="mute" style="font-weight:400;font-size:15px">прототип за крипто сигнали</span></div>
     <div id="status" class="mute">Вчитувам цени…</div>
   </div>
+  <div class="bar" id="mkts" role="group" aria-label="Пазар"></div>
   <div class="bar" id="coins" role="group" aria-label="Коина"></div>
   <div class="bar tf" id="tfs" role="group" aria-label="Временска рамка"></div>
 </header>
@@ -102,7 +103,7 @@ header{padding:20px 0 8px}
 @media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto}.row .p,.row .s{display:none}}
 </style>
 <section class="all">
-  <h2>Сите коини</h2>
+  <h2 id="allh">Сите коини</h2>
   <div id="list"></div>
 </section>
 
@@ -188,10 +189,11 @@ footer p{margin:0 0 6px;max-width:80ch}
 
 <script>
 {
-const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['SOL','Solana'],['BNB','BNB'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['AVAX','Avalanche'],['LINK','Chainlink'],['LTC','Litecoin'],['ENA','Ethena']];
+const ASSETS={crypto:[['BTC','Bitcoin'],['ETH','Ethereum'],['SOL','Solana'],['BNB','BNB'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['AVAX','Avalanche'],['LINK','Chainlink'],['LTC','Litecoin'],['ENA','Ethena']],stock:[['AAPL','Apple'],['NVDA','Nvidia'],['TSLA','Tesla'],['MSFT','Microsoft'],['SPY','S&P 500']]};
+let COINS=ASSETS.crypto;
 const TFS=[['15m','15 мин',9e5],['1h','1 ч',36e5],['4h','4 ч',144e5],['1d','1 ден',864e5]];
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
-const DEMO={BTC:95000,ETH:3300,SOL:180,BNB:800,XRP:2.2,DOGE:0.3,ADA:0.8,AVAX:35,LINK:20,LTC:100,ENA:0.1};
+const DEMO={BTC:95000,ETH:3300,SOL:180,BNB:800,XRP:2.2,DOGE:0.3,ADA:0.8,AVAX:35,LINK:20,LTC:100,ENA:0.1,AAPL:230,NVDA:140,TSLA:350,MSFT:450,SPY:600};
 const BARS=1000,SPLIT=0.7,FEE=0.002,START=10000,WEEK=7*864e5;
 let coin='BTC',tf='1h',data={},live=false,timer;
 
@@ -201,6 +203,9 @@ const usd=x=>'$'+Math.round(x).toLocaleString('en-US');
 const pct=x=>(x>=0?'+':'')+x.toFixed(2)+'%';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let market=store.get('puls-market','crypto');if(!ASSETS[market])market='crypto';COINS=ASSETS[market];coin=COINS[0][0];
+/* берзата за акции: пон–пет 9:30–16:00 по њујоршко време */
+function marketOpen(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));const m=(+p.hour%24)*60+ +p.minute;return!['Sat','Sun'].includes(p.weekday)&&m>=570&&m<960}
 
 /* ---------- податоци ---------- */
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -211,6 +216,8 @@ function demo(sym,t){
     const h=Math.max(o,p)*(1+r()*vol),l=Math.min(o,p)*(1-r()*vol);k.push({t:now-(BARS-i)*ms,o,h,l,c:p,v:1e3*(0.5+r())})}
   return k}
 async function load(sym,t){
+  if(market==='stock'){try{const r=await fetch(`data/stocks/${sym}_${t}.json`,{cache:'no-store'});if(r.ok){const j=await r.json();
+    return{live:true,fetched:+j.fetched,k:j.bars.map(b=>({t:+b[0],o:+b[1],h:+b[2],l:+b[3],c:+b[4],v:+b[5]}))}}}catch(e){}return{live:false,k:demo(sym,t)}}
   for(const h of HOSTS){try{const r=await fetch(`${h}/api/v3/klines?symbol=${sym}USDT&interval=${t}&limit=${BARS}`);
     if(r.ok){const j=await r.json();return{live:true,k:j.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}))}}}catch(e){}}
   return{live:false,k:demo(sym,t)}}
@@ -305,6 +312,8 @@ function analyze(k){const A=indicators(k);return{A,v:verdict(A,k.length-1),h:sta
 /* ---------- приказ ---------- */
 const WORD={1:['LONG','up'],'-1':['SHORT','dn'],0:['ЧЕКАЈ','wt']};
 function renderBars(){
+  $('mkts').innerHTML=[['crypto','Крипто'],['stock','Акции']].map(([m,n])=>`<button class="chip" aria-pressed="${m===market}" data-m="${m}">${n}</button>`).join('');
+  $('allh').textContent=market==='stock'?'Сите акции':'Сите коини';
   $('coins').innerHTML=COINS.map(([s])=>`<button class="chip" aria-pressed="${s===coin}" data-c="${s}">${s}</button>`).join('');
   $('tfs').innerHTML=TFS.map(([t,n])=>`<button class="chip" aria-pressed="${t===tf}" data-t="${t}">${n}</button>`).join('')}
 const statBlock=s=>[[s.n?Math.round(s.wr)+'%':'—','погодоци'],[s.n,'трејдови'],[(s.sum>=0?'+':'')+s.sum.toFixed(1)+'R','вкупно (во ризици)']].map(([a,b])=>`<div><div class="big">${a}</div><div>${b}</div></div>`).join('');
@@ -313,7 +322,7 @@ function renderMain(){
   const d=data[coin];if(!d)return;const{A,v}=d,n=A.c.length,ch=(A.c[n-1]/A.c[Math.max(0,n-25)]-1)*100;
   const tfn=TFS.find(x=>x[0]===tf)[1],rows=runIdeas(A),main=rows[0],P=paper(sim(A,IDEAS[0].sig,0,n,1));d.main=main;
   $('px').textContent='$'+fmt(v.c);$('chg').textContent=pct(ch)+' · последни 24 свеќи';$('chg').className=ch>=0?'up':'dn';
-  $('pair').textContent=coin+'/USDT';
+  $('pair').textContent=market==='stock'?coin+' · акција':coin+'/USDT';
   const[w,cl]=WORD[v.dir];$('vword').textContent=w;$('vword').className='big '+cl;
   $('vfor').textContent=`Одлука за ${coin} · ${tfn}`;
   $('vconf').textContent=v.dir?`Погодок во минатото: ${Math.round(d.h.wr)}% (${d.h.n} сигнали) · исплатливо над 40%`:'Нема доволно јасен сигнал';
@@ -383,6 +392,10 @@ async function refresh(){
   const res=await Promise.all(COINS.map(([s])=>load(s,tf)));
   live=res.every(r=>r.live);COINS.forEach(([s],i)=>data[s]=analyze(res[i].k));
   const t=new Date().toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit'});
+  if(market==='stock'){const f=Math.max(...res.map(r=>r.fetched||0)),ft=f?new Date(f).toLocaleString('mk-MK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    $('status').textContent=live?`Акции од Twelve Data · ботот ги освежи ${ft}${marketOpen()?'':' · берзата е затворена'}`:'Демо податоци за акции · вистинските се гледаат на објавената страница';
+    $('srcnote').textContent='Цените на акциите ги симнува Telegram ботот од Twelve Data додека берзата работи (пон–пет 9:30–16:00 по њујоршко време) и ги снима на GitHub. Затоа доцнат до околу 15 минути.';
+    renderBars();renderMain();renderList();clearTimeout(timer);if(live)timer=setTimeout(refresh,300000);return}
   $('status').textContent=live?`Вистински цени од Binance · освежено ${t}`:'Демо податоци · вистинските цени не се достапни тука';
   $('srcnote').textContent=live?'Цените доаѓаат од јавниот Binance API и се освежуваат секоја минута.':'Демо податоци: прегледникот тука не дозволува врска со Binance, па цените се измислени за пробата. Кога страницата е хостирана (на пр. Vercel) или отворена како фајл, вчитува вистински цени од Binance.';
   renderBars();renderMain();renderList();
@@ -390,7 +403,8 @@ async function refresh(){
 
 document.addEventListener('click',e=>{
   if(e.target.id==='lclear'){ledger={};store.set('puls-ledger',ledger);renderMain();return}
-  const b=e.target.closest('[data-c],[data-t]');if(!b)return;
+  const b=e.target.closest('[data-c],[data-t],[data-m]');if(!b)return;
+  if(b.dataset.m){if(b.dataset.m===market)return;market=b.dataset.m;store.set('puls-market',market);COINS=ASSETS[market];coin=COINS[0][0];data={};renderBars();$('status').textContent='Вчитувам…';refresh();return}
   if(b.dataset.c){coin=b.dataset.c;renderBars();renderMain();if(b.classList.contains('row'))window.scrollTo({top:0,behavior:'smooth'})}
   else{tf=b.dataset.t;renderBars();$('status').textContent='Вчитувам…';refresh()}});
 for(const k in DEF)$('l-'+k).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>0){L[k]=v;store.set('puls-limits',L);renderMain()}});

@@ -1,15 +1,17 @@
 // Пулс · Telegram бот
-// Секои 15 минути (GitHub Actions) ги проверува 11-те коини на 4 рамки
+// Секои 15 минути (GitHub Actions) ги проверува 11-те коини и 5 акции на 4 рамки
 // и праќа порака само за НОВ сигнал што го поминал тестот на скриени податоци.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators, verdict, IDEAS, sim, stats, judge, SPLIT} from './logic.mjs';
+import {STOCKS, refreshStocks, loadStock} from './stocks.mjs';
 
 const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC', 'ENA'];
 const TFS = [['15m', '15 мин'], ['1h', '1 ч'], ['4h', '4 ч'], ['1d', '1 ден']];
 const HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com', 'https://api.binance.us'];
 const STATE = new URL('./state.json', import.meta.url);
 const SITE = 'https://darionmitoski20-del.github.io/puls/';
-const {TELEGRAM_TOKEN: TOKEN, TELEGRAM_CHAT_ID: CHAT, TEST} = process.env;
+const {TELEGRAM_TOKEN: TOKEN, TELEGRAM_CHAT_ID: CHAT, TEST, TWELVEDATA_KEY: TD_KEY} = process.env;
+const pair = c => STOCKS.includes(c) ? `${c} (акција)` : `${c}/USDT`;
 
 const fmt = p => p >= 1 ? p.toLocaleString('en-US', {minimumFractionDigits: p >= 100 ? 2 : 4, maximumFractionDigits: p >= 100 ? 2 : 4})
   : p.toLocaleString('en-US', {minimumSignificantDigits: 4, maximumSignificantDigits: 4});
@@ -60,7 +62,7 @@ function message(coin, tfName, v, so, hs) {
     `волумен ${v.vr.toFixed(1)}× од просекот`,
   ].join(', ');
   return [
-    `${long ? '🟢 LONG' : '🔴 SHORT'} · ${coin}/USDT · ${tfName}`,
+    `${long ? '🟢 LONG' : '🔴 SHORT'} · ${pair(coin)} · ${tfName}`,
     `Цена: $${fmt(v.c)}`,
     `Влез: $${fmt(entry)}`,
     `Влезот важи до: $${fmt(entry + (t1 - entry) / 3)} (ако цената веќе отишла подалеку, прескокни го)`,
@@ -149,7 +151,7 @@ async function track(coin, tf, k) {
     state.open = state.open.filter(x => x !== o);
     state.history.push({key, coin, tf, dir: o.dir, entry: o.entry, exit, r: +r.toFixed(2), pct: +pct.toFixed(2), res, opened: o.t, closed: at});
     state.history = state.history.slice(-300);
-    const side = o.dir === 1 ? 'LONG' : 'SHORT', head = `${coin}/USDT · ${TFNAME[tf]} · ${side}`;
+    const side = o.dir === 1 ? 'LONG' : 'SHORT', head = `${pair(coin)} · ${TFNAME[tf]} · ${side}`;
     const line = res === 'win' ? `🎯 ${head}\nСтигна Цел 1: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
       : res === 'loss' ? `🛑 ${head}\nГо фати стопот: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
       : `⏰ ${head}\nИстече по ${MAX_BARS} свеќи без цел или стоп. Затворен на $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`;
@@ -160,8 +162,11 @@ async function track(coin, tf, k) {
 
 let ok = 0, sent = 0;
 
-for (const coin of COINS) for (const [tf, tfName] of TFS) {
-  const k = await load(coin, tf);
+if (TD_KEY) await refreshStocks(TD_KEY); else console.log('Нема TWELVEDATA_KEY: акциите се прескокнуваат.');
+const JOBS = [...COINS.map(c => [c, 'crypto']), ...(TD_KEY ? STOCKS.map(c => [c, 'stock']) : [])];
+
+for (const [coin, kind] of JOBS) for (const [tf, tfName] of TFS) {
+  const k = kind === 'stock' ? loadStock(coin, tf) : await load(coin, tf);
   if (!k || k.length < 300) { console.log(`${coin} ${tf}: нема податоци`); continue; }
   ok++;
   const A = indicators(k), n = A.c.length, cut = Math.floor(n * SPLIT), key = `${coin}|${tf}`;
@@ -203,5 +208,5 @@ if (now.getUTCHours() === 13 && state.lastSummary !== today) {
 
 state.updated = now.toISOString();
 writeFileSync(STATE, JSON.stringify(state, null, 1) + '\n');
-console.log(`Проверени ${ok}/${COINS.length * TFS.length}, испратени ${sent} пораки, отворени ${state.open.length}, затворени ${state.history.length}.`);
+console.log(`Проверени ${ok}/${JOBS.length * TFS.length}, испратени ${sent} пораки, отворени ${state.open.length}, затворени ${state.history.length}.`);
 if (!ok) process.exit(1);
