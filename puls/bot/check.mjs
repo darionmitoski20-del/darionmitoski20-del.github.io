@@ -62,6 +62,7 @@ function message(coin, tfName, v, so) {
     `${long ? '🟢 LONG' : '🔴 SHORT'} · ${coin}/USDT · ${tfName}`,
     `Цена: $${fmt(v.c)}`,
     `Влез: $${fmt(entry)}`,
+    `Влезот важи до: $${fmt(entry + (t1 - entry) / 3)} (ако цената веќе отишла подалеку, прескокни го)`,
     `Стоп: $${fmt(stop)} (${chg(entry, stop)})`,
     `Цел 1: $${fmt(t1)} (${chg(entry, t1)})`,
     `Цел 2: $${fmt(t2)} (${chg(entry, t2)})`,
@@ -106,27 +107,98 @@ if (TEST === 'true') {
   }
 }
 
+const MAX_BARS = 48;           // сигнал без исход по 48 свеќи се затвора по тековна цена
+const sign = x => (x >= 0 ? '+' : '') + x.toFixed(1).replace('.', ',');
+const TFNAME = Object.fromEntries(TFS);
+
+// ---- состојба: последни сигнали, отворени сигнали, историја ----
 let state = {};
 try { state = JSON.parse(readFileSync(STATE, 'utf8')); } catch {}
+if (!state.signals) state = {signals: state, open: [], history: [], migrate: true};
+state.open ||= []; state.history ||= [];
+
+function totals() {
+  const h = state.history, w = h.filter(x => x.res === 'win').length, l = h.filter(x => x.res === 'loss').length;
+  const sumR = h.reduce((s, x) => s + x.r, 0);
+  return {n: h.length, w, l, e: h.length - w - l, sumR, wr: h.length ? Math.round(w / h.length * 100) : 0};
+}
+const totalsLine = () => { const t = totals(); return `📊 Досега: ${t.w} погодоци, ${t.l} стопови${t.e ? `, ${t.e} истечени` : ''} · ${t.wr}% · ${sign(t.sumR)}R`; };
+
+function openSignal(coin, tf, v, t) {
+  state.open.push({key: `${coin}|${tf}`, coin, tf, dir: v.dir, entry: v.lv.entry, stop: v.lv.stop, t1: v.lv.t1, t2: v.lv.t2, t, last: t, bars: 0});
+}
+
+// проверува отворени сигнали со новите затворени свеќи
+async function track(coin, tf, k) {
+  const key = `${coin}|${tf}`;
+  for (const o of state.open.filter(x => x.key === key)) {
+    let res = null, exit = null, at = o.last;
+    for (const b of k) {
+      if (b.t <= o.last) continue;
+      o.bars++; at = b.t;
+      const hitS = o.dir === 1 ? b.l <= o.stop : b.h >= o.stop;
+      const hitT = o.dir === 1 ? b.h >= o.t1 : b.l <= o.t1;
+      if (hitS) { res = 'loss'; exit = o.stop; break; }      // ако и двете во иста свеќа: сметаме стоп
+      if (hitT) { res = 'win'; exit = o.t1; break; }
+      if (o.bars >= MAX_BARS) { res = 'expired'; exit = b.c; break; }
+    }
+    o.last = at;
+    if (!res) continue;
+    const r = o.dir * (exit - o.entry) / Math.abs(o.entry - o.stop), pct = o.dir * (exit / o.entry - 1) * 100;
+    state.open = state.open.filter(x => x !== o);
+    state.history.push({key, coin, tf, dir: o.dir, entry: o.entry, exit, r: +r.toFixed(2), pct: +pct.toFixed(2), res, opened: o.t, closed: at});
+    state.history = state.history.slice(-300);
+    const side = o.dir === 1 ? 'LONG' : 'SHORT', head = `${coin}/USDT · ${TFNAME[tf]} · ${side}`;
+    const line = res === 'win' ? `🎯 ${head}\nСтигна Цел 1: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
+      : res === 'loss' ? `🛑 ${head}\nГо фати стопот: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
+      : `⏰ ${head}\nИстече по ${MAX_BARS} свеќи без цел или стоп. Затворен на $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`;
+    await send(`${line}\n\n${totalsLine()}`);
+    sent++;
+  }
+}
+
 let ok = 0, sent = 0;
 
 for (const coin of COINS) for (const [tf, tfName] of TFS) {
   const k = await load(coin, tf);
   if (!k || k.length < 300) { console.log(`${coin} ${tf}: нема податоци`); continue; }
   ok++;
-  const A = indicators(k), n = A.c.length, cut = Math.floor(n * SPLIT);
+  const A = indicators(k), n = A.c.length, cut = Math.floor(n * SPLIT), key = `${coin}|${tf}`;
+  const passedAt = i => { const c = Math.floor((i + 1) * SPLIT);
+    return judge(stats(sim(A, IDEAS[0].sig, 0, c, 1)), stats(sim(A, IDEAS[0].sig, c, i + 1, 2)))[1] === 'ok'; };
+
+  // еднаш: сигналите пратени пред статистиката ги додаваме во отворени
+  const old = state.signals[key];
+  if (state.migrate && old?.dir) {
+    const i = k.findIndex(b => b.t === old.t);
+    if (i > 250) { const v0 = verdict(A, i);
+      if (v0.dir === old.dir && passedAt(i) && !state.open.some(o => o.key === key)) { openSignal(coin, tf, v0, old.t); console.log(`${key}: додаден постар сигнал`); } }
+  }
+
+  await track(coin, tf, k);
+
   const v = verdict(A, n - 1);
-  const si = stats(sim(A, IDEAS[0].sig, 0, cut, 1)), so = stats(sim(A, IDEAS[0].sig, cut, n, 2));
-  const passed = judge(si, so)[1] === 'ok';
-  const key = `${coin}|${tf}`, prev = state[key]?.dir ?? 0;
+  const so = stats(sim(A, IDEAS[0].sig, cut, n, 2));
+  const passed = passedAt(n - 1), prev = state.signals[key]?.dir ?? 0;
   console.log(`${coin} ${tf}: одлука ${v.dir}, тест ${passed ? 'помина' : 'не помина'}, претходно ${prev}`);
   if (v.dir && passed && v.dir !== prev) {
     await send(message(coin, tfName, v, so));
+    openSignal(coin, tf, v, k[n - 1].t);
     sent++;
   }
-  state[key] = {dir: v.dir, t: k[n - 1].t};
+  state.signals[key] = {dir: v.dir, t: k[n - 1].t};
+}
+delete state.migrate;
+
+// дневен преглед: еднаш дневно околу 8 наутро (Њу Џерси = 13:00 UTC)
+const now = new Date(), today = now.toISOString().slice(0, 10);
+if (now.getUTCHours() === 13 && state.lastSummary !== today) {
+  const op = state.open.map(o => `• ${o.coin} ${TFNAME[o.tf]} ${o.dir === 1 ? 'LONG' : 'SHORT'} од $${fmt(o.entry)}`).join('\n') || '• нема';
+  await send(`☀️ Пулс · дневен преглед\n\nОтворени сигнали:\n${op}\n\n${state.history.length ? totalsLine() : '📊 Уште нема затворени сигнали.'}\n${SITE}`);
+  state.lastSummary = today; sent++;
 }
 
+state.updated = now.toISOString();
 writeFileSync(STATE, JSON.stringify(state, null, 1) + '\n');
-console.log(`Проверени ${ok}/20, испратени ${sent} пораки.`);
+console.log(`Проверени ${ok}/20, испратени ${sent} пораки, отворени ${state.open.length}, затворени ${state.history.length}.`);
 if (!ok) process.exit(1);

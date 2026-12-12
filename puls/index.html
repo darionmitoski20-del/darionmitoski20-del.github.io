@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Пулс — крипто сигнали</title>
-<meta name="claude:search" content="Прототип на апликација за крипто сигнали за пет коини (BTC, ETH, SOL, BNB, XRP). За секоја коина и временска рамка дава одлука long, short или чекај, со влез, стоп, цели и причини од тренд, моментум, волатилност и волумен. Темен графикон со свеќи и линии за нивоата, плус тест на скриени 30% од податоците со двојни трошоци, kill switch со лимити за ризик и симулирана пробна сметка, и дневник на тестирани идеи.">
+<meta name="claude:search" content="Прототип на апликација за крипто сигнали за пет коини (BTC, ETH, SOL, BNB, XRP). За секоја коина и временска рамка дава одлука long, short или чекај, со влез, стоп, цели и причини од тренд, моментум, волатилност и волумен. Темен графикон со свеќи и линии за нивоата, плус тест на скриени 30% од податоците со двојни трошоци, kill switch со лимити за ризик и симулирана пробна сметка, дневник на тестирани идеи и статистика на испратените сигнали од Telegram ботот.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -155,6 +155,17 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   </div>
   <svg id="eq" role="img" aria-label="Состојба на пробната сметка"></svg>
   <div class="stats" id="kstats"></div>
+</section>
+
+<section class="bt" id="botstats">
+  <h2>Статистика на Telegram ботот</h2>
+  <p class="mute" style="margin-bottom:16px">Секој сигнал што ботот го праќа се следи до Цел 1 (погодок) или стоп. Ако нема исход за 48 свеќи, се затвора по тековна цена. Резултатот е во R: колку пати ризикот е заработен или изгубен, без провизии.</p>
+  <div class="stats" id="bstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Стоп</th><th>Цел 1</th><th>Од</th></tr></thead><tbody id="bopen"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R</th><th>Затворен</th></tr></thead><tbody id="bhist"></tbody></table></div>
+  <p class="mute" id="bupd" style="margin-top:12px;font-size:13px"></p>
 </section>
 
 <section class="bt" id="ledger">
@@ -386,6 +397,22 @@ for(const k in DEF)$('l-'+k).addEventListener('change',e=>{const v=parseFloat(e.
 const ro=new ResizeObserver(()=>{draw();drawEq()});ro.observe($('chart'));ro.observe($('eq'));
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
 renderBars();refresh();
+
+/* ---------- статистика на ботот (од bot/state.json) ---------- */
+async function loadBot(){
+  const TFN=Object.fromEntries(TFS.map(t=>[t[0],t[1]])),side=d=>d===1?'LONG':'SHORT',dt=t=>new Date(t).toLocaleString('mk-MK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const sg=x=>(x>=0?'+':'')+x.toFixed(1);
+  try{
+    const r=await fetch('bot/state.json',{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();
+    const H=S.history||[],O=S.open||[],w=H.filter(x=>x.res==='win').length,l=H.filter(x=>x.res==='loss').length,sum=H.reduce((a,x)=>a+x.r,0);
+    $('bstats').innerHTML=[[H.length?Math.round(w/H.length*100)+'%':'—','погодоци'],[sg(sum)+'R','вкупно'],[`${w} / ${l}`,'погодоци / стопови'],[O.length,'отворени сега']].map(([a,b])=>`<div><div class="big">${esc(a)}</div><div>${b}</div></div>`).join('');
+    $('bopen').innerHTML=O.length?O.map(o=>`<tr><td><b>${esc(o.coin)}</b> ${esc(TFN[o.tf]||o.tf)} <span class="${o.dir===1?'up':'dn'}">${side(o.dir)}</span></td><td>$${fmt(+o.entry)}</td><td>$${fmt(+o.stop)}</td><td>$${fmt(+o.t1)}</td><td class="mute">${esc(dt(o.t))}</td></tr>`).join(''):'<tr><td class="mute">Нема отворени сигнали.</td></tr>';
+    const R={win:['🎯 Цел 1','up'],loss:['🛑 Стоп','dn'],expired:['⏰ Истечен','wt']};
+    $('bhist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td><b>${esc(h.coin)}</b> ${esc(TFN[h.tf]||h.tf)} ${side(h.dir)}</td><td class="${(R[h.res]||R.expired)[1]}">${(R[h.res]||R.expired)[0]}</td><td>${sg(+h.pct)}%</td><td>${sg(+h.r)}R</td><td class="mute">${esc(dt(h.closed))}</td></tr>`).join(''):'<tr><td class="mute">Уште нема затворени сигнали. Ќе се појават кога сигнал ќе стигне до целта или стопот.</td></tr>';
+    $('bupd').textContent=S.updated?'Ботот последен пат провери: '+dt(S.updated):'';
+  }catch(e){$('bstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница (darionmitoski20-del.github.io/puls).</div></div>'}
+}
+loadBot();setInterval(loadBot,300000);
 }
 </script>
 </body>
