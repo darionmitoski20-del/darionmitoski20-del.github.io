@@ -50,7 +50,7 @@ async function send(text) {
   }
 }
 
-function message(coin, tfName, v, so) {
+function message(coin, tfName, v, so, hs) {
   const long = v.dir === 1, {entry, stop, t1, t2} = v.lv;
   const why = [
     v.t > 0 ? 'тренд нагоре' : 'тренд надолу',
@@ -66,7 +66,7 @@ function message(coin, tfName, v, so) {
     `Стоп: $${fmt(stop)} (${chg(entry, stop)})`,
     `Цел 1: $${fmt(t1)} (${chg(entry, t1)})`,
     `Цел 2: $${fmt(t2)} (${chg(entry, t2)})`,
-    `Сигурност: ${v.conf}%`,
+    `Погодок во минатото: ${Math.round(hs.wr)}% (${hs.n} сигнали на ${coin} ${tfName}) · исплатливо над 40%`,
     '',
     `Зошто: ${why}.`,
     `Не важи ако затвори ${long ? 'под' : 'над'} $${fmt(v.e50)} (EMA 50).`,
@@ -182,7 +182,7 @@ for (const coin of COINS) for (const [tf, tfName] of TFS) {
   const passed = passedAt(n - 1), prev = state.signals[key]?.dir ?? 0;
   console.log(`${coin} ${tf}: одлука ${v.dir}, тест ${passed ? 'помина' : 'не помина'}, претходно ${prev}`);
   if (v.dir && passed && v.dir !== prev) {
-    await send(message(coin, tfName, v, so));
+    await send(message(coin, tfName, v, so, stats(sim(A, IDEAS[0].sig, 0, n, 1))));
     openSignal(coin, tf, v, k[n - 1].t);
     sent++;
   }
