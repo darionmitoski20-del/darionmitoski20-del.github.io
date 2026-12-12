@@ -247,7 +247,7 @@ function verdict(A,i){
 
 /* ---------- идеи (стратегии) ---------- */
 const IDEAS=[
-  {id:'H-001',name:'Тренд + моментум (главна)',sig:(A,i)=>verdict(A,i).dir},
+  {id:'H-001',name:'Тренд + моментум + BTC/SPY филтер (главна)',sig:(A,i)=>filtDir(A,i)},
   {id:'H-002',name:'RSI враќање (под 30 / над 70)',sig:(A,i)=>A.r[i]<30&&A.r[i-1]>=30?1:A.r[i]>70&&A.r[i-1]<=70?-1:0},
   {id:'H-003',name:'Пресек EMA 20 / EMA 50',sig:(A,i)=>A.e20[i]>A.e50[i]&&A.e20[i-1]<=A.e50[i-1]?1:A.e20[i]<A.e50[i]&&A.e20[i-1]>=A.e50[i-1]?-1:0},
   {id:'H-004',name:'Пробив на 20 свеќи',sig:(A,i)=>{let hi=-Infinity,lo=Infinity;for(let j=i-20;j<i;j++){hi=Math.max(hi,A.k[j].h);lo=Math.min(lo,A.k[j].l)}return A.c[i]>hi?1:A.c[i]<lo?-1:0}}];
@@ -307,7 +307,13 @@ function runIdeas(A){
     const rec={s,c,why,n:so.n,wr:so.wr,sum:so.sum,at:Date.now()};ledger[key]=rec;rows.push({idea,...rec,si,so})}
   store.set('puls-ledger',ledger);return rows}
 
-function analyze(k){const A=indicators(k);return{A,v:verdict(A,k.length-1),h:stats(sim(A,IDEAS[0].sig,0,k.length,1))}}
+/* ---------- BTC / SPY филтер: не оди против водачот на пазарот ---------- */
+let LEAD=null;const LEADER={crypto:'BTC',stock:'SPY'};
+const trendAt=(A,i)=>{const c=A.c[i];return c>A.e50[i]&&A.e20[i]>A.e50[i]?1:c<A.e50[i]&&A.e20[i]<A.e50[i]?-1:0};
+function filtDir(A,i){const d=verdict(A,i).dir;if(!d||!LEAD||A.isLeader)return d;const j=LEAD.map.get(A.k[i].t);if(j==null||j<60)return d;const lt=trendAt(LEAD.A,j);return(d===1&&lt===-1)||(d===-1&&lt===1)?0:d}
+function analyze(k,sym){const A=indicators(k);A.isLeader=sym===LEADER[market];const n=k.length,v=verdict(A,n-1);
+  if(v.dir&&!filtDir(A,n-1)){const L=LEADER[market];v.note=`${L} е во тренд ${v.dir===1?'надолу':'нагоре'}, па ${v.dir===1?'LONG':'SHORT'} се прескокнува (${L} филтер).`;v.dir=0;v.lv=null}
+  return{A,v,h:stats(sim(A,IDEAS[0].sig,0,n,1))}}
 
 /* ---------- приказ ---------- */
 const WORD={1:['LONG','up'],'-1':['SHORT','dn'],0:['ЧЕКАЈ','wt']};
@@ -390,7 +396,9 @@ function drawEq(){
 
 async function refresh(){
   const res=await Promise.all(COINS.map(([s])=>load(s,tf)));
-  live=res.every(r=>r.live);COINS.forEach(([s],i)=>data[s]=analyze(res[i].k));
+  live=res.every(r=>r.live);const li=COINS.findIndex(c=>c[0]===LEADER[market]);
+  if(li>=0){const LA=indicators(res[li].k);LEAD={A:LA,map:new Map(LA.k.map((b,i)=>[b.t,i]))}}else LEAD=null;
+  COINS.forEach(([s],i)=>data[s]=analyze(res[i].k,s));
   const t=new Date().toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit'});
   if(market==='stock'){const f=Math.max(...res.map(r=>r.fetched||0)),ft=f?new Date(f).toLocaleString('mk-MK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
     $('status').textContent=live?`Акции од Twelve Data · ботот ги освежи ${ft}${marketOpen()?'':' · берзата е затворена'}`:'Демо податоци за акции · вистинските се гледаат на објавената страница';

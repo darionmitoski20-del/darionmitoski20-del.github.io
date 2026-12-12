@@ -184,13 +184,27 @@ let ok = 0, sent = 0;
 if (TD_KEY) await refreshStocks(TD_KEY); else console.log('Нема TWELVEDATA_KEY: акциите се прескокнуваат.');
 const JOBS = [...COINS.map(c => [c, 'crypto']), ...(TD_KEY ? STOCKS.map(c => [c, 'stock']) : [])];
 
+// BTC / SPY филтер: алткоин не оди LONG кога BTC е во тренд надолу (и обратно); акциите исто со SPY
+const LEADER = {crypto: 'BTC', stock: 'SPY'}, KC = new Map(), LEADS = new Map();
+const getK = async (coin, kind, tf) => { const id = `${coin}|${tf}`;
+  if (!KC.has(id)) KC.set(id, kind === 'stock' ? loadStock(coin, tf) : await load(coin, tf)); return KC.get(id); };
+const trendAt = (A, i) => { const c = A.c[i]; return c > A.e50[i] && A.e20[i] > A.e50[i] ? 1 : c < A.e50[i] && A.e20[i] < A.e50[i] ? -1 : 0; };
+async function leadFor(kind, tf) { const id = `${kind}|${tf}`;
+  if (!LEADS.has(id)) { const k = await getK(LEADER[kind], kind, tf);
+    LEADS.set(id, k && k.length > 60 ? (A => ({A, map: new Map(A.k.map((b, i) => [b.t, i]))}))(indicators(k)) : null); }
+  return LEADS.get(id); }
+const filtered = (lead, isLeader) => (A, i) => { const d = verdict(A, i).dir; if (!d || !lead || isLeader) return d;
+  const j = lead.map.get(A.k[i].t); if (j == null || j < 60) return d; const lt = trendAt(lead.A, j);
+  return (d === 1 && lt === -1) || (d === -1 && lt === 1) ? 0 : d; };
+
 for (const [coin, kind] of JOBS) for (const [tf, tfName] of TFS) {
-  const k = kind === 'stock' ? loadStock(coin, tf) : await load(coin, tf);
+  const k = await getK(coin, kind, tf);
   if (!k || k.length < 300) { console.log(`${coin} ${tf}: нема податоци`); continue; }
   ok++;
   const A = indicators(k), n = A.c.length, cut = Math.floor(n * SPLIT), key = `${coin}|${tf}`;
+  const sig = filtered(await leadFor(kind, tf), coin === LEADER[kind]);
   const passedAt = i => { const c = Math.floor((i + 1) * SPLIT);
-    return judge(stats(sim(A, IDEAS[0].sig, 0, c, 1)), stats(sim(A, IDEAS[0].sig, c, i + 1, 2)))[1] === 'ok'; };
+    return judge(stats(sim(A, sig, 0, c, 1)), stats(sim(A, sig, c, i + 1, 2)))[1] === 'ok'; };
 
   // еднаш: сигналите пратени пред статистиката ги додаваме во отворени
   const old = state.signals[key];
@@ -203,9 +217,10 @@ for (const [coin, kind] of JOBS) for (const [tf, tfName] of TFS) {
   await track(coin, tf, k);
 
   const v = verdict(A, n - 1);
-  const so = stats(sim(A, IDEAS[0].sig, cut, n, 2));
+  if (v.dir && !sig(A, n - 1)) { console.log(`${coin} ${tf}: ${v.dir === 1 ? 'LONG' : 'SHORT'} блокиран од ${LEADER[kind]} филтерот`); v.dir = 0; }
+  const so = stats(sim(A, sig, cut, n, 2));
   const passed = passedAt(n - 1), prev = state.signals[key]?.dir ?? 0;
-  const hs = stats(sim(A, IDEAS[0].sig, 0, n, 1));
+  const hs = stats(sim(A, sig, 0, n, 1));
   console.log(`${coin} ${tf}: одлука ${v.dir}, тест ${passed ? 'помина' : 'не помина'}, погодок ${Math.round(hs.wr)}%, претходно ${prev}`);
   // праќаме само ако го поминал скриениот тест И во минатото погодувал над 40% (под тоа губи со цел 1,5R)
   if (v.dir && passed && hs.wr >= 40 && v.dir !== prev) {
