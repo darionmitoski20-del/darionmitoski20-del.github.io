@@ -64,7 +64,7 @@ function message(coin, tfName, v, so, hs, at) {
   return [
     `${long ? '🟢 LONG' : '🔴 SHORT'} · ${pair(coin)} · ${tfName}`,
     `Влез: $${fmt(entry)} · 🕒 ${when(at, false)}`,
-    `📨 Испратено: ${when(Date.now())} (време во Њу Џерси)`,
+    `📨 Испратено: ${when(Date.now())}`,
     `Влезот важи до: $${fmt(entry + (t1 - entry) / 3)} (ако цената веќе отишла подалеку, прескокни го)`,
     `Стоп: $${fmt(stop)} (${chg(entry, stop)})`,
     `Цел 1: $${fmt(t1)} (${chg(entry, t1)})`,
