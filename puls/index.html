@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Пулс — крипто сигнали</title>
-<meta name="claude:search" content="Прототип на апликација за крипто сигнали за пет коини (BTC, ETH, SOL, BNB, XRP). За секоја коина и временска рамка дава одлука long, short или чекај, со влез, стоп, цели и причини од тренд, моментум, волатилност и волумен. Темен графикон со свеќи и линии за нивоата, плус тест на скриени 30% од податоците со двојни трошоци, kill switch со лимити за ризик и симулирана пробна сметка, дневник на тестирани идеи и статистика на испратените сигнали од Telegram ботот.">
+<meta name="claude:search" content="Прототип на апликација за крипто сигнали за десет коини (BTC, ETH, SOL, BNB, XRP, DOGE, ADA, AVAX, LINK, LTC). За секоја коина и временска рамка дава одлука long, short или чекај, со влез, стоп, цели и причини од тренд, моментум, волатилност и волумен. Темен графикон со свеќи и линии за нивоата, плус тест на скриени 30% од податоците со двојни трошоци, kill switch со лимити за ризик и симулирана пробна сметка, дневник на тестирани идеи и статистика на испратените сигнали од Telegram ботот.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -102,7 +102,7 @@ header{padding:20px 0 8px}
 @media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto}.row .p,.row .s{display:none}}
 </style>
 <section class="all">
-  <h2>Сите пет коини</h2>
+  <h2>Сите коини</h2>
   <div id="list"></div>
 </section>
 
@@ -188,10 +188,10 @@ footer p{margin:0 0 6px;max-width:80ch}
 
 <script>
 {
-const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['SOL','Solana'],['BNB','BNB'],['XRP','XRP']];
+const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['SOL','Solana'],['BNB','BNB'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['AVAX','Avalanche'],['LINK','Chainlink'],['LTC','Litecoin']];
 const TFS=[['15m','15 мин',9e5],['1h','1 ч',36e5],['4h','4 ч',144e5],['1d','1 ден',864e5]];
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
-const DEMO={BTC:95000,ETH:3300,SOL:180,BNB:800,XRP:2.2};
+const DEMO={BTC:95000,ETH:3300,SOL:180,BNB:800,XRP:2.2,DOGE:0.3,ADA:0.8,AVAX:35,LINK:20,LTC:100};
 const BARS=1000,SPLIT=0.7,FEE=0.002,START=10000,WEEK=7*864e5;
 let coin='BTC',tf='1h',data={},live=false,timer;
 

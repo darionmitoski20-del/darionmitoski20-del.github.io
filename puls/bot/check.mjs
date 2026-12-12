@@ -1,10 +1,10 @@
 // Пулс · Telegram бот
-// Секои 15 минути (GitHub Actions) ги проверува 5-те коини на 4 рамки
+// Секои 15 минути (GitHub Actions) ги проверува 10-те коини на 4 рамки
 // и праќа порака само за НОВ сигнал што го поминал тестот на скриени податоци.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators, verdict, IDEAS, sim, stats, judge, SPLIT} from './logic.mjs';
 
-const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP'];
+const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC'];
 const TFS = [['15m', '15 мин'], ['1h', '1 ч'], ['4h', '4 ч'], ['1d', '1 ден']];
 const HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com', 'https://api.binance.us'];
 const STATE = new URL('./state.json', import.meta.url);
@@ -180,9 +180,11 @@ for (const coin of COINS) for (const [tf, tfName] of TFS) {
   const v = verdict(A, n - 1);
   const so = stats(sim(A, IDEAS[0].sig, cut, n, 2));
   const passed = passedAt(n - 1), prev = state.signals[key]?.dir ?? 0;
-  console.log(`${coin} ${tf}: одлука ${v.dir}, тест ${passed ? 'помина' : 'не помина'}, претходно ${prev}`);
-  if (v.dir && passed && v.dir !== prev) {
-    await send(message(coin, tfName, v, so, stats(sim(A, IDEAS[0].sig, 0, n, 1))));
+  const hs = stats(sim(A, IDEAS[0].sig, 0, n, 1));
+  console.log(`${coin} ${tf}: одлука ${v.dir}, тест ${passed ? 'помина' : 'не помина'}, погодок ${Math.round(hs.wr)}%, претходно ${prev}`);
+  // праќаме само ако го поминал скриениот тест И во минатото погодувал над 40% (под тоа губи со цел 1,5R)
+  if (v.dir && passed && hs.wr >= 40 && v.dir !== prev) {
+    await send(message(coin, tfName, v, so, hs));
     openSignal(coin, tf, v, k[n - 1].t);
     sent++;
   }
@@ -200,5 +202,5 @@ if (now.getUTCHours() === 13 && state.lastSummary !== today) {
 
 state.updated = now.toISOString();
 writeFileSync(STATE, JSON.stringify(state, null, 1) + '\n');
-console.log(`Проверени ${ok}/20, испратени ${sent} пораки, отворени ${state.open.length}, затворени ${state.history.length}.`);
+console.log(`Проверени ${ok}/${COINS.length * TFS.length}, испратени ${sent} пораки, отворени ${state.open.length}, затворени ${state.history.length}.`);
 if (!ok) process.exit(1);
