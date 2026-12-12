@@ -54,7 +54,7 @@ async function send(text) {
 }
 
 function message(coin, tfName, v, so, hs, at) {
-  const long = v.dir === 1, {entry, stop, t1, t2} = v.lv;
+  const long = v.dir === 1, {entry, stop, t1} = v.lv;
   const why = [
     v.t > 0 ? 'тренд нагоре' : 'тренд надолу',
     `RSI ${v.r.toFixed(0)}`,
@@ -65,11 +65,10 @@ function message(coin, tfName, v, so, hs, at) {
     `${long ? '🟢 LONG' : '🔴 SHORT'} · ${pair(coin)} · ${tfName}`,
     `Влез: $${fmt(entry)} · 🕒 ${when(at, false)}`,
     `📨 Испратено: ${when(Date.now())}`,
-    `Влезот важи до: $${fmt(entry + (t1 - entry) / 3)} (ако цената веќе отишла подалеку, прескокни го)`,
+    `Влезот важи до: $${fmt(entry + (t1 - entry) / 6)} (ако цената веќе отишла подалеку, прескокни го)`,
     `Стоп: $${fmt(stop)} (${chg(entry, stop)})`,
-    `Цел 1: $${fmt(t1)} (${chg(entry, t1)})`,
-    `Цел 2: $${fmt(t2)} (${chg(entry, t2)})`,
-    `Погодок во минатото: ${Math.round(hs.wr)}% (${hs.n} сигнали на ${coin} ${tfName}) · исплатливо над 40%`,
+    `Цел: $${fmt(t1)} (${chg(entry, t1)}) · ризик / добивка 1 : 3`,
+    `Во минатото: погодок ${Math.round(hs.wr)}%, вкупно ${hs.sum >= 0 ? '+' : ''}${hs.sum.toFixed(1)}R (${hs.n} сигнали на ${coin} ${tfName}, со провизии)`,
     '',
     `Зошто: ${why}.`,
     `Не важи ако затвори ${long ? 'под' : 'над'} $${fmt(v.e50)} (EMA 50).`,
@@ -171,7 +170,7 @@ async function track(coin, tf, k) {
     state.history.push({key, coin, tf, dir: o.dir, entry: o.entry, exit, r: +r.toFixed(2), pct: +pct.toFixed(2), res, opened: o.t, closed: at, openedAt, closedAt});
     state.history = state.history.slice(-300);
     const side = o.dir === 1 ? 'LONG' : 'SHORT', head = `${pair(coin)} · ${TFNAME[tf]} · ${side}`;
-    const line = res === 'win' ? `🎯 ${head}\nСтигна Цел 1: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
+    const line = res === 'win' ? `🎯 ${head}\nСтигна целта: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
       : res === 'loss' ? `🛑 ${head}\nГо фати стопот: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
       : `⏰ ${head}\nИстече по ${MAX_BARS} свеќи без цел или стоп. Затворен на $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`;
     await send(`${line}\nВлез: $${fmt(o.entry)} · ${when(openedAt, false)}\nЗатворен: ${when(closedAt, false)} (траеше ${dur(closedAt - openedAt)})\n\n${totalsLine()}`);
@@ -193,7 +192,13 @@ async function leadFor(kind, tf) { const id = `${kind}|${tf}`;
   if (!LEADS.has(id)) { const k = await getK(LEADER[kind], kind, tf);
     LEADS.set(id, k && k.length > 60 ? (A => ({A, map: new Map(A.k.map((b, i) => [b.t, i]))}))(indicators(k)) : null); }
   return LEADS.get(id); }
-const filtered = (lead, isLeader) => (A, i) => { const d = verdict(A, i).dir; if (!d || !lead || isLeader) return d;
+const UP = {'15m': '1h', '1h': '4h', '4h': '1d', '1d': null};
+function hmapOf(A, H, tf, htf) { const m = new Int32Array(A.k.length).fill(-1); let j = -1;
+  for (let i = 0; i < A.k.length; i++) { const cl = A.k[i].t + TFMS[tf]; while (j + 1 < H.k.length && H.k[j + 1].t + TFMS[htf] <= cl) j++; m[i] = j; } return m; }
+// филтри: поголемата рамка мора да е во ист тренд, и не се оди против BTC/SPY
+const filtered = (lead, isLeader, H, hm) => (A, i) => { const d = verdict(A, i).dir; if (!d) return 0;
+  if (H) { const h = hm[i]; if (h >= 60 && trendAt(H, h) !== d) return 0; }
+  if (!lead || isLeader) return d;
   const j = lead.map.get(A.k[i].t); if (j == null || j < 60) return d; const lt = trendAt(lead.A, j);
   return (d === 1 && lt === -1) || (d === -1 && lt === 1) ? 0 : d; };
 
@@ -202,7 +207,8 @@ for (const [coin, kind] of JOBS) for (const [tf, tfName] of TFS) {
   if (!k || k.length < 300) { console.log(`${coin} ${tf}: нема податоци`); continue; }
   ok++;
   const A = indicators(k), n = A.c.length, cut = Math.floor(n * SPLIT), key = `${coin}|${tf}`;
-  const sig = filtered(await leadFor(kind, tf), coin === LEADER[kind]);
+  const kh = UP[tf] ? await getK(coin, kind, UP[tf]) : null, H = kh && kh.length > 60 ? indicators(kh) : null;
+  const sig = filtered(await leadFor(kind, tf), coin === LEADER[kind], H, H && hmapOf(A, H, tf, UP[tf]));
   const passedAt = i => { const c = Math.floor((i + 1) * SPLIT);
     return judge(stats(sim(A, sig, 0, c, 1)), stats(sim(A, sig, c, i + 1, 2)))[1] === 'ok'; };
 
@@ -222,8 +228,8 @@ for (const [coin, kind] of JOBS) for (const [tf, tfName] of TFS) {
   const passed = passedAt(n - 1), prev = state.signals[key]?.dir ?? 0;
   const hs = stats(sim(A, sig, 0, n, 1));
   console.log(`${coin} ${tf}: одлука ${v.dir}, тест ${passed ? 'помина' : 'не помина'}, погодок ${Math.round(hs.wr)}%, претходно ${prev}`);
-  // праќаме само ако го поминал скриениот тест И во минатото погодувал над 40% (под тоа губи со цел 1,5R)
-  if (v.dir && passed && hs.wr >= 40 && v.dir !== prev) {
+  // праќаме само: не на 15 мин (губи поради провизии), поминат скриен тест и вкупно во плус во минатото
+  if (v.dir && tf !== '15m' && passed && hs.sum > 0 && v.dir !== prev) {
     await send(message(coin, tfName, v, so, hs, closeTime(coin, tf, k[n - 1].t)));
     openSignal(coin, tf, v, k[n - 1].t);
     sent++;

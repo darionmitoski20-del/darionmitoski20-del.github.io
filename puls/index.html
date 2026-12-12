@@ -160,7 +160,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 
 <section class="bt" id="botstats">
   <h2>Статистика на Telegram ботот</h2>
-  <p class="mute" style="margin-bottom:16px">Секој сигнал што ботот го праќа се следи до Цел 1 (погодок) или стоп. Ако нема исход за 48 свеќи, се затвора по тековна цена. Резултатот е во R: колку пати ризикот е заработен или изгубен, без провизии.</p>
+  <p class="mute" style="margin-bottom:16px">Секој сигнал што ботот го праќа се следи до целта (погодок) или стоп. Ако нема исход за 48 свеќи, се затвора по тековна цена. Резултатот е во R: колку пати ризикот е заработен или изгубен, без провизии.</p>
   <div class="stats" id="bstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Стоп</th><th>Цел 1</th><th>Време на влез</th></tr></thead><tbody id="bopen"></tbody></table></div>
@@ -194,7 +194,8 @@ let COINS=ASSETS.crypto;
 const TFS=[['15m','15 мин',9e5],['1h','1 ч',36e5],['4h','4 ч',144e5],['1d','1 ден',864e5]];
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
 const DEMO={BTC:95000,ETH:3300,SOL:180,BNB:800,XRP:2.2,DOGE:0.3,ADA:0.8,AVAX:35,LINK:20,LTC:100,ENA:0.1,AAPL:230,NVDA:140,TSLA:350,MSFT:450,SPY:600};
-const BARS=1000,SPLIT=0.7,FEE=0.002,START=10000,WEEK=7*864e5;
+const BARS=1000,SPLIT=0.7,FEE=0.002,START=10000,WEEK=7*864e5,TGT=3,ADXMIN=20;
+const UP={'15m':'1h','1h':'4h','4h':'1d','1d':null};
 let coin='BTC',tf='1h',data={},live=false,timer;
 
 const $=id=>document.getElementById(id);
@@ -229,9 +230,11 @@ function rsi(c,n=14){const o=Array(c.length).fill(50);let g=0,l=0;
     if(i<=n){g+=up/n;l+=dn/n}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n}
     if(i>=n)o[i]=l===0?100:100-100/(1+g/l)}return o}
 function atr(k,n=14){const o=[k[0].h-k[0].l];for(let i=1;i<k.length;i++){const tr=Math.max(k[i].h-k[i].l,Math.abs(k[i].h-k[i-1].c),Math.abs(k[i].l-k[i-1].c));o.push((o[i-1]*(n-1)+tr)/n)}return o}
+/* ADX: колку е силен трендот (под 20 = страничен пазар) */
+function adx(k,n=14){const N=k.length,o=Array(N).fill(0);let tr=0,pd=0,md=0,ax=0;for(let i=1;i<N;i++){const up=k[i].h-k[i-1].h,dn=k[i-1].l-k[i].l,p=up>dn&&up>0?up:0,m=dn>up&&dn>0?dn:0,t=Math.max(k[i].h-k[i].l,Math.abs(k[i].h-k[i-1].c),Math.abs(k[i].l-k[i-1].c));if(i<=n){tr+=t;pd+=p;md+=m}else{tr=tr-tr/n+t;pd=pd-pd/n+p;md=md-md/n+m}if(i>=n){const a=100*pd/tr,b=100*md/tr,dx=100*Math.abs(a-b)/((a+b)||1);ax=i<2*n?(ax*(i-n)+dx)/(i-n+1):(ax*(n-1)+dx)/n;o[i]=ax}}return o}
 function indicators(k){
   const c=k.map(x=>x.c),e12=ema(c,12),e26=ema(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sig=ema(macd,9);
-  return{k,c,e20:ema(c,20),e50:ema(c,50),e200:ema(c,200),r:rsi(c),a:atr(k),hist:macd.map((m,i)=>m-sig[i]),v:k.map(x=>x.v)}}
+  return{k,c,e20:ema(c,20),e50:ema(c,50),e200:ema(c,200),r:rsi(c),a:atr(k),hist:macd.map((m,i)=>m-sig[i]),v:k.map(x=>x.v),adx:adx(k)}}
 
 /* ---------- главна одлука ---------- */
 function verdict(A,i){
@@ -241,7 +244,8 @@ function verdict(A,i){
   const score=2*t+m+mh;let dir=score>=3?1:score<=-3?-1:0,note='';
   if(dir===1&&r>75){dir=0;note='Цената е прерастегната нагоре (RSI над 75). Подобро да се почека корекција.'}
   if(dir===-1&&r<25){dir=0;note='Цената е прерастегната надолу (RSI под 25). Ризично е да се влезе short сега.'}
-  const R=1.5*a,lv=dir?{entry:c,stop:c-dir*R,t1:c+dir*R*1.5,t2:c+dir*R*3}:null;
+  if(dir&&A.adx[i]<ADXMIN){dir=0;note=`Пазарот е страничен (ADX ${A.adx[i].toFixed(0)}, под ${ADXMIN}). Се чека јасен тренд.`}
+  const R=1.5*a,lv=dir?{entry:c,stop:c-dir*R,t1:c+dir*R*TGT}:null;
   const conf=Math.min(92,Math.round(48+Math.abs(score)*8+(vr>1.2?6:0)+(dir&&Math.sign(c-e200)===dir?4:0)));
   return{dir,score,conf,lv,note,c,e20,e50,e200,r,ap,vr,t,m,mh}}
 
@@ -256,7 +260,7 @@ const IDEAS=[
 function sim(A,sig,from,to,costMult){
   const out=[];let i=Math.max(from,210);
   while(i<to-1){const dir=sig(A,i);if(!dir){i++;continue}
-    const entry=A.c[i],R=1.5*A.a[i],stop=entry-dir*R,t1=entry+dir*R*1.5,end=Math.min(to,i+49);
+    const entry=A.c[i],R=1.5*A.a[i],stop=entry-dir*R,t1=entry+dir*R*TGT,end=Math.min(to,i+49);
     let j=i+1,exit=null;
     for(;j<end;j++){const b=A.k[j];
       if(dir===1?b.l<=stop:b.h>=stop){exit=stop;break}
@@ -310,9 +314,15 @@ function runIdeas(A){
 /* ---------- BTC / SPY филтер: не оди против водачот на пазарот ---------- */
 let LEAD=null;const LEADER={crypto:'BTC',stock:'SPY'};
 const trendAt=(A,i)=>{const c=A.c[i];return c>A.e50[i]&&A.e20[i]>A.e50[i]?1:c<A.e50[i]&&A.e20[i]<A.e50[i]?-1:0};
-function filtDir(A,i){const d=verdict(A,i).dir;if(!d||!LEAD||A.isLeader)return d;const j=LEAD.map.get(A.k[i].t);if(j==null||j<60)return d;const lt=trendAt(LEAD.A,j);return(d===1&&lt===-1)||(d===-1&&lt===1)?0:d}
-function analyze(k,sym){const A=indicators(k);A.isLeader=sym===LEADER[market];const n=k.length,v=verdict(A,n-1);
-  if(v.dir&&!filtDir(A,n-1)){const L=LEADER[market];v.note=`${L} е во тренд ${v.dir===1?'надолу':'нагоре'}, па ${v.dir===1?'LONG':'SHORT'} се прескокнува (${L} филтер).`;v.dir=0;v.lv=null}
+function hmapOf(A,H,tf,htf){const ms=t=>TFS.find(x=>x[0]===t)[2],m=new Int32Array(A.k.length).fill(-1);let j=-1;for(let i=0;i<A.k.length;i++){const cl=A.k[i].t+ms(tf);while(j+1<H.k.length&&H.k[j+1].t+ms(htf)<=cl)j++;m[i]=j}return m}
+const mtfOk=(A,i,d)=>{if(!A.H)return true;const h=A.hm[i];return h<60||trendAt(A.H,h)===d};
+function filtDir(A,i){const d=verdict(A,i).dir;if(!d)return 0;if(!mtfOk(A,i,d))return 0;if(!LEAD||A.isLeader)return d;const j=LEAD.map.get(A.k[i].t);if(j==null||j<60)return d;const lt=trendAt(LEAD.A,j);return(d===1&&lt===-1)||(d===-1&&lt===1)?0:d}
+function analyze(k,sym,kh){const A=indicators(k);A.isLeader=sym===LEADER[market];
+  if(kh&&UP[tf]){A.H=indicators(kh);A.hm=hmapOf(A,A.H,tf,UP[tf])}
+  const n=k.length,v=verdict(A,n-1);
+  if(v.dir&&!filtDir(A,n-1)){const L=LEADER[market],hn=UP[tf]&&TFS.find(x=>x[0]===UP[tf])[1];
+    v.note=!mtfOk(A,n-1,v.dir)?`Поголемата рамка (${hn}) не е во тренд ${v.dir===1?'нагоре':'надолу'}, па ${v.dir===1?'LONG':'SHORT'} се прескокнува.`
+      :`${L} е во тренд ${v.dir===1?'надолу':'нагоре'}, па ${v.dir===1?'LONG':'SHORT'} се прескокнува (${L} филтер).`;v.dir=0;v.lv=null}
   return{A,v,h:stats(sim(A,IDEAS[0].sig,0,n,1))}}
 
 /* ---------- приказ ---------- */
@@ -331,13 +341,14 @@ function renderMain(){
   $('pair').textContent=market==='stock'?coin+' · акција':coin+'/USDT';
   const[w,cl]=WORD[v.dir];$('vword').textContent=w;$('vword').className='big '+cl;
   $('vfor').textContent=`Одлука за ${coin} · ${tfn}`;
-  $('vconf').textContent=v.dir?`Погодок во минатото: ${Math.round(d.h.wr)}% (${d.h.n} сигнали) · исплатливо над 40%`:'Нема доволно јасен сигнал';
-  $('vbar').style.width=(v.dir?d.h.wr:Math.abs(v.score)*12)+'%';
-  $('levels').innerHTML=(v.lv?[['Влез',v.lv.entry],['Стоп',v.lv.stop],['Цел 1',v.lv.t1],['Цел 2',v.lv.t2]].map(([a,b])=>`<dt>${a}</dt><dd>$${fmt(b)}</dd>`).join('')+`<dt>Ризик / добивка</dt><dd>1 : 1.5 · 1 : 3</dd>`
+  $('vconf').textContent=v.dir?`Погодок во минатото: ${Math.round(d.h.wr)}% (${d.h.n} сигнали) · вкупно ${d.h.sum>=0?'+':''}${d.h.sum.toFixed(1)}R`:'Нема доволно јасен сигнал';
+  $('vbar').style.width=(v.dir?Math.min(100,d.h.wr*2):Math.abs(v.score)*12)+'%';
+  $('levels').innerHTML=(v.lv?[['Влез',v.lv.entry],['Стоп',v.lv.stop],['Цел',v.lv.t1]].map(([a,b])=>`<dt>${a}</dt><dd>$${fmt(b)}</dd>`).join('')+`<dt>Ризик / добивка</dt><dd>1 : 3</dd>`
     :`<dt>Тренд</dt><dd>${v.t>0?'нагоре':v.t<0?'надолу':'страничен'}</dd><dt>RSI</dt><dd>${v.r.toFixed(0)}</dd>`)
     +`<dt>Скриен тест</dt><dd class="${main.c==='ok'?'up':main.c==='no'?'dn':'wt'}">${main.c==='ok'?'помина':main.c==='no'?'падна':'нејасно'}</dd><dt>Kill switch</dt><dd class="${P.halted?'dn':'up'}">${P.halted?'запрен':'активен'}</dd>`;
   let inv=v.note||(v.dir===1?`Сигналот не важи ако свеќа затвори под EMA 50 ($${fmt(v.e50)}).`:v.dir===-1?`Сигналот не важи ако свеќа затвори над EMA 50 ($${fmt(v.e50)}).`:'Чекај тренд, моментум и MACD да се согласат во иста насока.');
   if(v.dir&&main.c==='no')inv='Внимание: оваа стратегија падна на тестот на скриени податоци за '+coin+' · '+tfn+'. '+inv;
+  if(tf==='15m')inv+=' На 15 мин стратегијата губи во тестовите поради провизиите, затоа ботот не праќа сигнали на оваа рамка.';
   $('inval').textContent=inv;
   const lanes=[
     ['Тренд',v.t>0?'Нагоре':v.t<0?'Надолу':'Страничен',v.t,`Цената е ${v.c>v.e50?'над':'под'} EMA 50, а EMA 20 е ${v.e20>v.e50?'над':'под'} неа. Долгорочно ${v.c>v.e200?'над':'под'} EMA 200.`],
@@ -371,7 +382,7 @@ function draw(){
   const svg=$('chart'),d=data[coin];if(!d)return;const W=svg.clientWidth,H=svg.clientHeight,N=Math.min(100,Math.max(40,Math.floor(W/7)));
   const{A,v}=d,s=A.k.length-N,k=A.k.slice(s),pr=64;
   let lo=Math.min(...k.map(x=>x.l)),hi=Math.max(...k.map(x=>x.h));
-  if(v.lv){lo=Math.min(lo,v.lv.stop,v.lv.t2);hi=Math.max(hi,v.lv.stop,v.lv.t2)}
+  if(v.lv){lo=Math.min(lo,v.lv.stop,v.lv.t1);hi=Math.max(hi,v.lv.stop,v.lv.t1)}
   const pad=(hi-lo)*0.05;lo-=pad;hi+=pad;
   const y=p=>H-(p-lo)/(hi-lo)*H,cw=(W-pr)/N,x=i=>i*cw+cw/2;
   let o='';
@@ -380,7 +391,7 @@ function draw(){
     o+=`<line x1="${X}" x2="${X}" y1="${y(b.h)}" y2="${y(b.l)}" stroke="${col}"/><rect x="${X-cw*0.35}" y="${y(Math.max(b.o,b.c))}" width="${Math.max(1,cw*0.7)}" height="${Math.max(1,Math.abs(y(b.o)-y(b.c)))}" fill="${col}"/>`});
   const line=(arr,col)=>`<polyline fill="none" stroke="${col}" stroke-width="1.6" points="${arr.slice(s).map((p,i)=>x(i)+','+y(p)).join(' ')}"/>`;
   o+=line(A.e20,'#ff8fa3')+line(A.e50,'#8f7aa8');
-  if(v.lv)[['Влез',v.lv.entry,'#f6eef8'],['Стоп',v.lv.stop,'#ff6b6b'],['Ц1',v.lv.t1,'#5fd3a0'],['Ц2',v.lv.t2,'#5fd3a0']].forEach(([n,p,c])=>{
+  if(v.lv)[['Влез',v.lv.entry,'#f6eef8'],['Стоп',v.lv.stop,'#ff6b6b'],['Цел',v.lv.t1,'#5fd3a0']].forEach(([n,p,c])=>{
     o+=`<line x1="${W*0.55}" x2="${W-pr}" y1="${y(p)}" y2="${y(p)}" stroke="${c}" stroke-dasharray="5 4"/><text x="${W*0.55}" y="${y(p)-5}" fill="${c}" font-size="12" font-weight="600">${n} ${fmt(p)}</text>`});
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o}
 
@@ -395,10 +406,10 @@ function drawEq(){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o}
 
 async function refresh(){
-  const res=await Promise.all(COINS.map(([s])=>load(s,tf)));
+  const htf=UP[tf],[res,resH]=await Promise.all([Promise.all(COINS.map(([s])=>load(s,tf))),htf?Promise.all(COINS.map(([s])=>load(s,htf))):null]);
   live=res.every(r=>r.live);const li=COINS.findIndex(c=>c[0]===LEADER[market]);
   if(li>=0){const LA=indicators(res[li].k);LEAD={A:LA,map:new Map(LA.k.map((b,i)=>[b.t,i]))}}else LEAD=null;
-  COINS.forEach(([s],i)=>data[s]=analyze(res[i].k,s));
+  COINS.forEach(([s],i)=>data[s]=analyze(res[i].k,s,resH?.[i]?.k));
   const t=new Date().toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit'});
   if(market==='stock'){const f=Math.max(...res.map(r=>r.fetched||0)),ft=f?new Date(f).toLocaleString('mk-MK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
     $('status').textContent=live?`Акции од Twelve Data · ботот ги освежи ${ft}${marketOpen()?'':' · берзата е затворена'}`:'Демо податоци за акции · вистинските се гледаат на објавената страница';
