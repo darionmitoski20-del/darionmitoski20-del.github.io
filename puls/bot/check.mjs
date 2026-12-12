@@ -53,7 +53,7 @@ async function send(text) {
   }
 }
 
-function message(coin, tfName, v, so, hs) {
+function message(coin, tfName, v, so, hs, at) {
   const long = v.dir === 1, {entry, stop, t1, t2} = v.lv;
   const why = [
     v.t > 0 ? 'тренд нагоре' : 'тренд надолу',
@@ -63,8 +63,8 @@ function message(coin, tfName, v, so, hs) {
   ].join(', ');
   return [
     `${long ? '🟢 LONG' : '🔴 SHORT'} · ${pair(coin)} · ${tfName}`,
-    `Цена: $${fmt(v.c)}`,
-    `Влез: $${fmt(entry)}`,
+    `Влез: $${fmt(entry)} · 🕒 ${when(at, false)}`,
+    `📨 Испратено: ${when(Date.now())} (време во Њу Џерси)`,
     `Влезот важи до: $${fmt(entry + (t1 - entry) / 3)} (ако цената веќе отишла подалеку, прескокни го)`,
     `Стоп: $${fmt(stop)} (${chg(entry, stop)})`,
     `Цел 1: $${fmt(t1)} (${chg(entry, t1)})`,
@@ -113,6 +113,24 @@ if (TEST === 'true') {
 const MAX_BARS = 48;           // сигнал без исход по 48 свеќи се затвора по тековна цена
 const sign = x => (x >= 0 ? '+' : '') + x.toFixed(1).replace('.', ',');
 const TFNAME = Object.fromEntries(TFS);
+const TFMS = {'15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5};
+// датум и час по њујоршко време (Њу Џерси): 12.12.2026 12:15:19
+function when(t, sec = true) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone: 'America/New_York', day: '2-digit', month: '2-digit',
+    year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'}).formatToParts(t).map(x => [x.type, x.value]));
+  return `${p.day}.${p.month}.${p.year} ${p.hour}:${p.minute}${sec ? ':' + p.second : ''}`;
+}
+// кога се затворила свеќата = цената за влез (кај акции дневно: затворање на берзата 16:00)
+function closeTime(coin, tf, t) {
+  if (STOCKS.includes(coin) && tf === '1d') {
+    let x = t + 21 * 36e5;                                    // 16:00 зимско време
+    if (when(x, false).endsWith('17:00')) x -= 36e5;          // летно време
+    return x;
+  }
+  return Math.min(t + TFMS[tf], Date.now());
+}
+function dur(ms) { const m = Math.round(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+  return d ? `${d} д ${h} ч` : h ? `${h} ч ${m % 60} мин` : `${m} мин`; }
 
 // ---- состојба: последни сигнали, отворени сигнали, историја ----
 let state = {};
@@ -128,7 +146,7 @@ function totals() {
 const totalsLine = () => { const t = totals(); return `📊 Досега: ${t.w} погодоци, ${t.l} стопови${t.e ? `, ${t.e} истечени` : ''} · ${t.wr}% · ${sign(t.sumR)}R`; };
 
 function openSignal(coin, tf, v, t) {
-  state.open.push({key: `${coin}|${tf}`, coin, tf, dir: v.dir, entry: v.lv.entry, stop: v.lv.stop, t1: v.lv.t1, t2: v.lv.t2, t, last: t, bars: 0});
+  state.open.push({key: `${coin}|${tf}`, coin, tf, dir: v.dir, entry: v.lv.entry, stop: v.lv.stop, t1: v.lv.t1, t2: v.lv.t2, t, at: closeTime(coin, tf, t), sent: Date.now(), last: t, bars: 0});
 }
 
 // проверува отворени сигнали со новите затворени свеќи
@@ -149,13 +167,14 @@ async function track(coin, tf, k) {
     if (!res) continue;
     const r = o.dir * (exit - o.entry) / Math.abs(o.entry - o.stop), pct = o.dir * (exit / o.entry - 1) * 100;
     state.open = state.open.filter(x => x !== o);
-    state.history.push({key, coin, tf, dir: o.dir, entry: o.entry, exit, r: +r.toFixed(2), pct: +pct.toFixed(2), res, opened: o.t, closed: at});
+    const openedAt = o.at || closeTime(coin, tf, o.t), closedAt = closeTime(coin, tf, at);
+    state.history.push({key, coin, tf, dir: o.dir, entry: o.entry, exit, r: +r.toFixed(2), pct: +pct.toFixed(2), res, opened: o.t, closed: at, openedAt, closedAt});
     state.history = state.history.slice(-300);
     const side = o.dir === 1 ? 'LONG' : 'SHORT', head = `${pair(coin)} · ${TFNAME[tf]} · ${side}`;
     const line = res === 'win' ? `🎯 ${head}\nСтигна Цел 1: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
       : res === 'loss' ? `🛑 ${head}\nГо фати стопот: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
       : `⏰ ${head}\nИстече по ${MAX_BARS} свеќи без цел или стоп. Затворен на $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`;
-    await send(`${line}\n\n${totalsLine()}`);
+    await send(`${line}\nВлез: $${fmt(o.entry)} · ${when(openedAt, false)}\nЗатворен: ${when(closedAt, false)} (траеше ${dur(closedAt - openedAt)})\n\n${totalsLine()}`);
     sent++;
   }
 }
@@ -190,7 +209,7 @@ for (const [coin, kind] of JOBS) for (const [tf, tfName] of TFS) {
   console.log(`${coin} ${tf}: одлука ${v.dir}, тест ${passed ? 'помина' : 'не помина'}, погодок ${Math.round(hs.wr)}%, претходно ${prev}`);
   // праќаме само ако го поминал скриениот тест И во минатото погодувал над 40% (под тоа губи со цел 1,5R)
   if (v.dir && passed && hs.wr >= 40 && v.dir !== prev) {
-    await send(message(coin, tfName, v, so, hs));
+    await send(message(coin, tfName, v, so, hs, closeTime(coin, tf, k[n - 1].t)));
     openSignal(coin, tf, v, k[n - 1].t);
     sent++;
   }
