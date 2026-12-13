@@ -229,7 +229,9 @@ for (const [coin, kind] of JOBS) for (const [tf, tfName] of TFS) {
   const hs = stats(sim(A, sig, 0, n, 1));
   console.log(`${coin} ${tf}: одлука ${v.dir}, тест ${passed ? 'помина' : 'не помина'}, погодок ${Math.round(hs.wr)}%, претходно ${prev}`);
   // праќаме само: не на 15 мин (губи поради провизии), поминат скриен тест и вкупно во плус во минатото
-  if (v.dir && tf !== '15m' && passed && hs.sum > 0 && v.dir !== prev) {
+  // не праќаме нов сигнал ако веќе има отворен во иста насока на истата коина и рамка
+  const already = state.open.some(o => o.key === key && o.dir === v.dir);
+  if (v.dir && tf !== '15m' && passed && hs.sum > 0 && v.dir !== prev && !already) {
     await send(message(coin, tfName, v, so, hs, closeTime(coin, tf, k[n - 1].t)));
     openSignal(coin, tf, v, k[n - 1].t);
     sent++;
