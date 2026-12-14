@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kliperčina Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,900;1,900&family=Unbounded:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111114;--card:#1b1b21;--line:#2c2c35;--ink:#f2f2f5;--mute:#a3a3b2;--red:#FF2E3B;--yel:#FFD400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.logo{width:44px;height:31px;border-radius:10px;background:var(--red);display:grid;place-items:center}
+header h1{margin:0;font:900 22px Unbounded,sans-serif;letter-spacing:-.5px}
+header h1 span{color:var(--yel)}
+header small{color:var(--mute);margin-left:4px}
+main{max-width:1320px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+h2{margin:0;font-size:17px;font-weight:700}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=password],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:#0d0d10;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--yel);outline-offset:1px}
+.drop{border:2px dashed #44444f;border-radius:14px;padding:22px;text-align:center;color:var(--mute);cursor:pointer}
+.drop.on{border-color:var(--yel);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:700 15px Montserrat,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:#2a2a33;color:var(--ink)}
+button.go{background:var(--red);color:#fff;flex:1}
+button.yel{background:var(--yel);color:#111}
+button:disabled{opacity:.5;cursor:default}
+.check{flex-direction:row;align-items:center;gap:10px;color:var(--ink)}
+.check input{width:20px;height:20px}
+#status{font-size:14px;color:var(--yel);min-height:21px}
+.clips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.clips button{flex:none;display:flex;align-items:center;gap:8px;max-width:240px;font-size:14px}
+.clips button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clips button.on{background:var(--yel);color:#111}
+.dot{width:9px;height:9px;border-radius:5px;background:#666;flex:none}
+.dot.done{background:#3ddc84}.dot.err{background:var(--red)}.dot.work{background:var(--yel)}
+.frames{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.frames img{height:72px;width:auto;border-radius:8px;border:3px solid transparent;cursor:pointer;flex:none}
+.frames img.sel{border-color:var(--yel)}
+.prev{display:flex;justify-content:center;background:#0a0a0c;border-radius:12px;padding:10px}
+canvas#thumb{border-radius:10px;background:#000;display:block;max-width:100%;max-height:640px;width:auto;height:auto}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.title{display:flex;gap:10px;align-items:center;background:#0d0d10;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 14px}
+.title p{margin:0;flex:1;font-weight:700}
+.note{font-size:13px;color:var(--mute);margin:0}
+.tag{font-size:13px;border-radius:8px;padding:4px 10px;align-self:flex-start}
+.demo{display:none;color:#111;background:var(--yel)}
+.fmt{background:#2a2a33;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><svg width="16" height="16" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 18 L84 50 L30 82 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg></div>
+<h1>KLIPER<span>ČINA</span></h1><small>Studio v2</small>
+</header>
+
+<main>
+<section class="card">
+<h2>1. Клипови</h2>
+<div class="drop" id="drop" tabindex="0" role="button">Повлечи еден или повеќе клипови овде<br><small>или кликни за избор · MP4, MOV, WEBM</small></div>
+<input type="file" id="file" accept="video/*" multiple hidden>
+<video id="vid" muted playsinline hidden></video>
+<div class="clips" id="clips"></div>
+
+<h2>2. Избраниот клип</h2>
+<label>Формат
+<select id="fmt"><option value="long">Долго видео 16:9</option><option value="short">Shorts 9:16</option></select>
+</label>
+<label>Линк од оригиналот
+<input type="text" id="link" placeholder="https://www.youtube.com/watch?v=...">
+</label>
+<label>Што се случува? (кој е, што прави)
+<textarea id="ctx" rows="3" placeholder="пр. Baka Prase и Marko Jack се договараат за BFC 2, Марко полудува"></textarea>
+</label>
+
+<h2>3. OpenAI</h2>
+<label>API клуч
+<input type="password" id="key" placeholder="sk-..." autocomplete="off">
+</label>
+<label>Модел
+<input type="text" id="model" value="gpt-4o-mini">
+</label>
+<label class="check"><input type="checkbox" id="tr" checked> Транскрибирај го звукот (до 25 MB)</label>
+<p class="note">Клучот се чува само во твојот прелистувач.</p>
+<div class="row">
+<button class="go" id="run" disabled>Анализирај овој</button>
+<button class="yel" id="runAll" disabled>Анализирај ги сите</button>
+<button id="demo" disabled>Демо без AI</button>
+</div>
+<div id="status" role="status"></div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div class="card">
+<div class="row" style="justify-content:space-between">
+<h2>4. Thumbnail</h2>
+<div class="row"><span class="tag fmt" id="fmtTag">16:9 · 1280×720</span><span class="tag demo" id="demoTag">Демо текст, не е од AI</span></div>
+</div>
+<div class="prev"><canvas id="thumb" width="1280" height="720"></canvas></div>
+<p class="note">Кликни друг кадар за позадина:</p>
+<div class="frames" id="frames"></div>
+<div class="grid2">
+<label>Горен текст<input type="text" id="l1" value="MARKO JACK"></label>
+<label>Долен текст (жолт)<input type="text" id="l2" value="POLUDEO!"></label>
+<label>Ознака (црвена)<input type="text" id="badge" value="BFC 2"></label>
+<label>Стрелка<select id="arrow"><option value="1">Да</option><option value="0">Не</option></select></label>
+</div>
+<div class="row"><button class="yel" id="dl">Симни PNG</button></div>
+</div>
+
+<div class="card">
+<h2>5. Наслов</h2>
+<div id="titles" style="display:flex;flex-direction:column;gap:8px"><p class="note">Насловите ќе се појават тука.</p></div>
+<h2>6. Опис</h2>
+<textarea id="desc" rows="10"></textarea>
+<div class="row"><button id="cDesc">Копирај опис</button></div>
+<h2>7. Тагови</h2>
+<textarea id="tags" rows="3"></textarea>
+<div class="row"><button id="cTags">Копирај тагови</button></div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const st=t=>$('status').textContent=t;
+const clips=[];let cur=-1,busy=false;
+const C=()=>clips[cur];
+
+try{$('key').value=localStorage.getItem('kc_key')||'';$('model').value=localStorage.getItem('kc_model')||'gpt-4o-mini'}catch(e){}
+
+const drop=$('drop');
+drop.onclick=()=>$('file').click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('file').click()};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};
+drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles([...e.dataTransfer.files])};
+$('file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+
+function seek(v,t){return new Promise(r=>{v.onseeked=()=>r();v.currentTime=t})}
+
+async function addFiles(fs){
+  fs=fs.filter(f=>f.type.startsWith('video/')||/\.(mp4|mov|webm|mkv)$/i.test(f.name));
+  if(!fs.length)return;
+  for(const f of fs){
+    const c={file:f,name:f.name,frames:[],pick:0,fmt:'long',link:'',ctx:'',l1:'',l2:'',badge:'',arrow:'1',res:null,state:'new',demo:false};
+    clips.push(c);renderClips();
+    st('Вадам кадри: '+f.name+'...');
+    try{await extract(c)}catch(e){c.state='err';st('Не можам да го отворам '+f.name+'. Пробај MP4.')}
+    if(cur<0)select(clips.indexOf(c));else renderClips();
+  }
+  ['run','runAll','demo'].forEach(id=>$(id).disabled=false);
+  st(clips.length+' клип(ови) подготвени. Кликни „Анализирај“.');
+}
+
+async function extract(c){
+  const v=$('vid');v.src=URL.createObjectURL(c.file);
+  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej});
+  c.fmt=v.videoHeight>v.videoWidth?'short':'long';
+  const n=10,base=c.fmt==='short'?1080:1280;
+  for(let i=1;i<=n;i++){
+    await seek(v,v.duration*i/(n+1));
+    const full=document.createElement('canvas');const s=base/v.videoWidth;
+    full.width=base;full.height=Math.round(v.videoHeight*s);
+    full.getContext('2d').drawImage(v,0,0,full.width,full.height);
+    const sm=document.createElement('canvas');const k=384/Math.max(full.width,full.height);
+    sm.width=Math.round(full.width*k);sm.height=Math.round(full.height*k);
+    sm.getContext('2d').drawImage(full,0,0,sm.width,sm.height);
+    c.frames.push({full,small:sm.toDataURL('image/jpeg',.7)});
+  }
+  c.pick=Math.floor(n/2);
+  if(c.fmt==='short'){c.arrow='0'}
+  URL.revokeObjectURL(v.src);
+}
+
+function renderClips(){
+  const box=$('clips');box.innerHTML='';
+  clips.forEach((c,i)=>{const b=document.createElement('button');b.className=i===cur?'on':'';
+    const d=document.createElement('i');d.className='dot '+({done:'done',err:'err',work:'work'}[c.state]||'');
+    const s=document.createElement('span');s.textContent=(c.fmt==='short'?'▮ ':'▬ ')+c.name;
+    b.append(d,s);b.onclick=()=>{save();select(i)};box.appendChild(b)});
+}
+
+function save(){const c=C();if(!c)return;
+  c.fmt=$('fmt').value;c.link=$('link').value;c.ctx=$('ctx').value;c.l1=$('l1').value;c.l2=$('l2').value;c.badge=$('badge').value;c.arrow=$('arrow').value;
+  if(c.res){c.res.description=$('desc').value;c.res.tagsText=$('tags').value}}
+
+function select(i){cur=i;const c=C();
+  $('fmt').value=c.fmt;$('link').value=c.link;$('ctx').value=c.ctx;$('l1').value=c.l1;$('l2').value=c.l2;$('badge').value=c.badge;$('arrow').value=c.arrow;
+  renderClips();renderFrames();renderRes();draw();}
+
+function renderFrames(){
+  const box=$('frames');box.innerHTML='';const c=C();if(!c)return;
+  c.frames.forEach((f,i)=>{const im=new Image();im.src=f.small;im.alt='Кадар '+(i+1);im.className=i===c.pick?'sel':'';im.onclick=()=>{c.pick=i;renderFrames();draw()};box.appendChild(im)});
+}
+
+function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
+function fit(x,t,size,max){do{x.font='italic 900 '+size+'px Montserrat';size-=4}while(x.measureText(t).width>max&&size>30);return size+4}
+
+async function draw(){
+  await document.fonts.load('italic 900 80px Montserrat').catch(()=>{});
+  const c=C(),sh=$('fmt').value==='short',W=sh?1080:1280,H=sh?1920:720,cv=$('thumb');
+  cv.width=W;cv.height=H;$('fmtTag').textContent=sh?'Shorts 9:16 · 1080×1920':'16:9 · 1280×720';
+  const x=cv.getContext('2d');x.fillStyle='#1a1a1f';x.fillRect(0,0,W,H);
+  const f=c&&c.frames[c.pick];
+  if(f){const im=f.full,s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;
+    x.filter='saturate(1.35) contrast(1.12)';x.drawImage(im,(W-w)/2,(H-h)/2,w,h);x.filter='none'}
+  const g=sh?x.createLinearGradient(0,0,0,H*.55):x.createLinearGradient(0,0,W*.7,0);
+  g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+
+  const l1=$('l1').value.toUpperCase(),l2=$('l2').value.toUpperCase(),bd=$('badge').value.toUpperCase();
+  const ox=sh?60:48,oy=sh?190:40,maxW=sh?960:740;
+  x.save();x.translate(ox,oy);x.rotate(-4*Math.PI/180);x.textBaseline='top';x.lineJoin='round';
+  let y=0;
+  [[l1,sh?120:96,'#FFFFFF','rgba(255,140,0,.9)'],[l2,sh?170:132,'#FFD400','rgba(255,90,0,.95)']].forEach(([t,sz,col,glow])=>{
+    if(!t)return;const s=fit(x,t,sz,maxW);
+    x.shadowColor=glow;x.shadowBlur=34;x.strokeStyle='#000';x.lineWidth=s*.16;x.strokeText(t,0,y);
+    x.shadowBlur=0;x.fillStyle=col;x.fillText(t,0,y);y+=s*.98});
+  x.restore();
+
+  const by=sh?oy+y+70:Math.max(330,oy+y+40);
+  if(bd){x.save();x.translate(sh?70:70,by);x.rotate(-6*Math.PI/180);const s=fit(x,bd,sh?90:70,sh?600:420);
+    const w=x.measureText(bd).width+60;x.shadowColor='rgba(255,46,59,.8)';x.shadowBlur=30;
+    rr(x,0,0,w,s+28,18);x.fillStyle='#FF2E3B';x.fill();x.shadowBlur=0;x.lineWidth=6;x.strokeStyle='#000';x.stroke();
+    x.textBaseline='top';x.lineWidth=s*.12;x.lineJoin='round';x.strokeText(bd,30,14);x.fillStyle='#fff';x.fillText(bd,30,14);x.restore()}
+
+  if($('arrow').value==='1'){x.save();x.translate(sh?560:470,sh?by+40:by-10);if(sh){x.translate(0,0);x.rotate(35*Math.PI/180)}x.lineCap='round';x.lineJoin='round';
+    [['#000',40,14,0],['#FF2E3B',26,6,1]].forEach(([col,lw,hw,k])=>{
+      x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(24,160);x.bezierCurveTo(40,70,140,70,236,70);x.stroke();
+      x.fillStyle=col;x.lineWidth=hw;x.beginPath();x.moveTo(222+4*k,18+12*k);x.lineTo(304-12*k,70);x.lineTo(222+4*k,122-12*k);x.closePath();x.fill();x.stroke()});
+    x.restore()}
+
+  const wy=sh?60:H-84;
+  x.save();x.font='italic 900 28px Montserrat';const tw=x.measureText('KLIPERČINA').width;
+  rr(x,28,wy,12+54+12+tw+18,58,16);x.fillStyle='rgba(17,17,20,.85)';x.fill();
+  rr(x,40,wy+10,54,38,12);x.fillStyle='#FF2E3B';x.fill();
+  x.fillStyle='#fff';x.beginPath();x.moveTo(61,wy+20);x.lineTo(76,wy+29);x.lineTo(61,wy+38);x.closePath();x.fill();
+  x.textBaseline='middle';x.fillText('KLIPER',106,wy+29);
+  x.fillStyle='#FFD400';x.fillText('ČINA',106+x.measureText('KLIPER').width,wy+29);x.restore();
+}
+
+['l1','l2','badge','arrow','fmt'].forEach(id=>$(id).addEventListener('input',()=>{save();if(id==='fmt')renderClips();draw()}));
+['link','ctx','desc','tags'].forEach(id=>$(id).addEventListener('input',save));
+
+function copyBtn(t,b){navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='Копирано ✓';setTimeout(()=>b.textContent=o,1500)}).catch(()=>st('Не можам да копирам: селектирај и копирај рачно.'))}
+$('cDesc').onclick=e=>copyBtn($('desc').value,e.target);
+$('cTags').onclick=e=>copyBtn($('tags').value,e.target);
+$('dl').onclick=()=>{const c=C();$('thumb').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download=(c?c.name.replace(/\.[^.]+$/,''):'thumbnail')+($('fmt').value==='short'?'-shorts':'')+'-kliperchina.png';a.click()},'image/png')};
+
+function renderRes(){
+  const c=C(),r=c&&c.res;$('demoTag').style.display=c&&c.demo?'inline-block':'none';
+  const box=$('titles');box.innerHTML='';
+  if(!r){box.innerHTML='<p class="note">Насловите ќе се појават тука.</p>';$('desc').value='';$('tags').value='';return}
+  (r.titles||[]).forEach(t=>{const d=document.createElement('div');d.className='title';const p=document.createElement('p');p.textContent=t;
+    const b=document.createElement('button');b.textContent='Копирај';b.onclick=()=>copyBtn(t,b);d.append(p,b);box.appendChild(d)});
+  $('desc').value=r.description||'';$('tags').value=r.tagsText!=null?r.tagsText:(r.tags||[]).join(', ');
+}
+
+function apply(c,r,demo){
+  c.res=r;c.demo=demo;c.state='done';
+  if(Number.isInteger(r.best_frame)&&c.frames[r.best_frame])c.pick=r.best_frame;
+  c.l1=r.thumb_line1||'';c.l2=r.thumb_line2||'';c.badge=r.badge||'';
+  if(clips[cur]===c)select(cur);else renderClips();
+}
+
+$('demo').onclick=()=>{save();const c=C();if(!c)return;const sh=c.fmt==='short';
+  apply(c,{best_frame:c.pick,thumb_line1:'NIKO NIJE',thumb_line2:'OČEKIVAO!',badge:'ŠOK',
+  titles:sh?['NIKO NIJE OČEKIVAO OVO 😱 #shorts','OVO SE STVARNO DESILO?! 🤯 #shorts','POGLEDAJ DO KRAJA 😳 #shorts']:['NIKO NIJE OČEKIVAO OVO 😱 (POGLEDAJ DO KRAJA)','OVO SE STVARNO DESILO… 😳🔥','NAJLUĐI TRENUTAK OVE NEDELJE?! 🤯'],
+  description:sh?'Niko nije očekivao ovo 😱 Pišite u komentarima šta mislite! 👇\n\n#shorts #balkan #kliperčina':'NIKO NIJE OČEKIVAO OVO 😱\n\nPogledajte šta se desilo u ovom klipu!\n\n👇 Pišite u komentarima šta mislite!\n\n🔔 Zapratite kanal i uključite zvonce!\n👍 Lajk za još ovakvih klipova!\n\n📌 Kliperčina – najbolji klipovi sa Balkana'+(c.link?'\n🎥 Original: '+c.link:''),
+  tags:['kliperčina','balkan klipovi','smešni klipovi','srpski jutjuberi'].concat(sh?['shorts']:[])},true);
+  st('Ова е демо со пример-текст. За вистински резултат стави API клуч.')};
+
+async function analyze(c,key,model){
+  c.state='work';renderClips();
+  const sh=c.fmt==='short';let transcript='';
+  if($('tr').checked){
+    if(c.file.size>25*1048576)st(c.name+': над 25 MB, без транскрипција...');
+    else{st(c.name+': го слушам звукот...');
+      const fd=new FormData();fd.append('file',c.file,c.name);fd.append('model','gpt-4o-mini-transcribe');
+      const tr=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});
+      const tj=await tr.json();if(!tr.ok)throw new Error(tj.error?.message||'Грешка при транскрипција');transcript=tj.text||''}
+  }
+  st(c.name+': AI го гледа клипот и пишува...');
+  const sys='Ti si najbolji YouTube clickbait stručnjak za Balkan clip kanal "Kliperčina". Pišeš na srpskom latinicom. Stil: MAKSIMALNO CLICKBAIT – šok, radoznalost, drama, "NIKO NIJE OČEKIVAO", "POLUDEO", "OVO JE KRAJ", pitanja, (POGLEDAJ DO KRAJA), ali UVEK zasnovano na onome što se stvarno vidi ili čuje u klipu. Ne izmišljaj imena i događaje kojih nema u kontekstu, transkriptu ili slikama. '+
+    (sh?'Ovo je SHORTS (vertikalni klip): naslovi do 60 znakova sa #shorts na kraju; opis 1-2 kratke rečenice + pitanje za komentare + 3-5 hešteg uključujući #shorts.':'Ovo je dugo video (16:9): naslovi do 70 znakova; opis: prva rečenica jaka, kratko šta se desilo, pitanje za komentare, poziv na pretplatu, linija \'📌 Kliperčina – najbolji klipovi sa Balkana\', linija \'🎥 Original: <link>\' ako postoji link, na kraju 3-5 hešteg.')+
+    ' Vrati SAMO JSON: {"best_frame":broj kadra 0-'+(c.frames.length-1)+' najbolji za thumbnail (izraz lica, emocija, akcija),"thumb_line1":"1-2 reči VELIKIM SLOVIMA","thumb_line2":"1-2 reči VELIKIM SLOVIMA, najjači šok deo","badge":"kratka oznaka do 8 znakova ili prazno","titles":[5 naslova VELIKIM SLOVIMA sa 1-2 emoji, različiti uglovi],"description":"...","tags":[15-25 tagova: imena ljudi, tema, varijante pisanja]}';
+  const content=[{type:'text',text:'Link originala: '+(c.link||'nema')+'\nKontekst od autora: '+(c.ctx||'nema')+'\nTranskript: '+(transcript.slice(0,6000)||'nema')+'\nKadrovi redom od 0:'}];
+  c.frames.forEach(f=>content.push({type:'image_url',image_url:{url:f.small,detail:'low'}}));
+  const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
+    body:JSON.stringify({model,response_format:{type:'json_object'},messages:[{role:'system',content:sys},{role:'user',content}]})});
+  const j=await res.json();if(!res.ok)throw new Error(j.error?.message||'Грешка од OpenAI');
+  apply(c,JSON.parse(j.choices[0].message.content),false);
+}
+
+async function runList(list){
+  if(busy)return;save();
+  const key=$('key').value.trim(),model=$('model').value.trim()||'gpt-4o-mini';
+  if(!key){st('Внеси OpenAI API клуч.');return}
+  try{localStorage.setItem('kc_key',key);localStorage.setItem('kc_model',model)}catch(e){}
+  busy=true;['run','runAll'].forEach(id=>$(id).disabled=true);let ok=0,bad=0;
+  for(const c of list){if(!c.frames.length)continue;
+    try{await analyze(c,key,model);ok++}catch(e){c.state='err';bad++;renderClips();st(c.name+': '+(e.message||e))}}
+  busy=false;['run','runAll'].forEach(id=>$(id).disabled=false);
+  if(!bad)st('Готово! '+ok+' клип(ови) анализирани.');else st('Готово: '+ok+' успешни, '+bad+' со грешка (црвена точка).');
+}
+$('run').onclick=()=>C()&&runList([C()]);
+$('runAll').onclick=()=>runList(clips.filter(c=>c.state!=='done'));
+
+draw();
+}
+</script>
+</body>
+</html>
