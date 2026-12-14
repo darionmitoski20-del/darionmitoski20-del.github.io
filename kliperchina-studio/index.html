@@ -52,13 +52,16 @@ canvas#thumb{border-radius:10px;background:#000;display:block;max-width:100%;max
 .tag{font-size:13px;border-radius:8px;padding:4px 10px;align-self:flex-start}
 .demo{display:none;color:#111;background:var(--yel)}
 .fmt{background:#2a2a33;color:var(--ink)}
+.mom{display:grid;grid-template-columns:90px 90px minmax(0,1fr) auto;gap:10px;align-items:end;background:#0d0d10;border:1px solid var(--line);border-radius:12px;padding:12px}
+@media(max-width:700px){.mom{grid-template-columns:repeat(2,minmax(0,1fr))}.mom label:nth-child(3),.mom button{grid-column:1/-1}}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--yel);color:#111;font-weight:700;text-decoration:none;font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
 <div class="logo"><svg width="16" height="16" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 18 L84 50 L30 82 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg></div>
-<h1>KLIPER<span>ČINA</span></h1><small>Studio v2</small>
+<h1>KLIPER<span>ČINA</span></h1><small>Studio v3</small>
 </header>
 
 <main>
@@ -76,6 +79,9 @@ canvas#thumb{border-radius:10px;background:#000;display:block;max-width:100%;max
 <label>Линк од оригиналот
 <input type="text" id="link" placeholder="https://www.youtube.com/watch?v=...">
 </label>
+<label>Канал од кој е видеото (за watermark)
+<input type="text" id="src" placeholder="bakaprasebp69">
+</label>
 <label>Што се случува? (кој е, што прави)
 <textarea id="ctx" rows="3" placeholder="пр. Baka Prase и Marko Jack се договараат за BFC 2, Марко полудува"></textarea>
 </label>
@@ -87,7 +93,7 @@ canvas#thumb{border-radius:10px;background:#000;display:block;max-width:100%;max
 <label>Модел
 <input type="text" id="model" value="gpt-4o-mini">
 </label>
-<label class="check"><input type="checkbox" id="tr" checked> Транскрибирај го звукот (до 25 MB)</label>
+<label class="check"><input type="checkbox" id="tr" checked> Слушај го звукот (подобри наслови и Shorts)</label>
 <p class="note"><span id="keyOk" style="color:#3ddc84;font-weight:700"></span> Клучот се чува само во твојот прелистувач.</p>
 <div class="row">
 <button class="go" id="run" disabled>Анализирај овој</button>
@@ -125,6 +131,27 @@ canvas#thumb{border-radius:10px;background:#000;display:block;max-width:100%;max
 <textarea id="tags" rows="3"></textarea>
 <div class="row"><button id="cTags">Копирај тагови</button></div>
 </div>
+
+<div class="card" id="shortsCard">
+<div class="row" style="justify-content:space-between">
+<h2>8. Shorts од видеото</h2>
+<select id="smode" style="width:auto"><option value="fit">Видео на средина + заматена позадина</option><option value="crop">Исечи на цел екран</option></select>
+</div>
+<p class="note">AI ги наоѓа најдобрите моменти. Можеш да ги смениш времињата и текстот, па кликни „Направи Shorts“. Видеото се снима во реално време, затоа не ја менувај табата додека снима.</p>
+<div id="moments" style="display:flex;flex-direction:column;gap:10px"><p class="note">Моментите ќе се појават по анализата.</p></div>
+<div class="row"><button id="addM">+ Додај момент рачно</button></div>
+<div id="shortOut" style="display:none;flex-direction:column;gap:12px">
+<div class="row" style="align-items:flex-start;gap:20px">
+<video id="shortVid" controls playsinline style="width:270px;max-width:100%;aspect-ratio:9/16;border-radius:12px;background:#000"></video>
+<div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px">
+<label>Наслов за Shorts<input type="text" id="sTitle"></label>
+<div class="row"><button id="cSTitle">Копирај наслов</button></div>
+<label>Опис за Shorts<textarea id="sDesc" rows="5"></textarea></label>
+<div class="row"><button id="cSDesc">Копирај опис</button><a id="sDl" class="btnlink">Симни видео</a></div>
+</div>
+</div>
+</div>
+</div>
 </section>
 </main>
 
@@ -142,6 +169,8 @@ function saveKey(){const k=$('key').value.trim(),m=$('model').value.trim();
   catch(e){$('keyOk').textContent='Прелистувачот не дозволува зачувување (приватен режим?). Клучот работи до затворање.'}}
 ['input','change','paste'].forEach(ev=>{$('key').addEventListener(ev,()=>setTimeout(saveKey,0));$('model').addEventListener(ev,()=>setTimeout(saveKey,0))});
 if($('key').value)$('keyOk').textContent='Зачувано ✓';
+try{$('src').value=localStorage.getItem('kc_src')||''}catch(e){}
+$('src').addEventListener('input',()=>{try{localStorage.setItem('kc_src',$('src').value.trim())}catch(e){}});
 
 const drop=$('drop');
 drop.onclick=()=>$('file').click();
@@ -157,7 +186,7 @@ async function addFiles(fs){
   fs=fs.filter(f=>f.type.startsWith('video/')||/\.(mp4|mov|webm|mkv)$/i.test(f.name));
   if(!fs.length)return;
   for(const f of fs){
-    const c={file:f,name:f.name,frames:[],pick:0,fmt:'long',link:'',ctx:'',l1:'',l2:'',badge:'',arrow:'1',res:null,state:'new',demo:false};
+    const c={file:f,name:f.name,moments:[],frames:[],pick:0,fmt:'long',link:'',ctx:'',l1:'',l2:'',badge:'',arrow:'1',res:null,state:'new',demo:false};
     clips.push(c);renderClips();
     st('Вадам кадри: '+f.name+'...');
     try{await extract(c)}catch(e){c.state='err';st('Не можам да го отворам '+f.name+'. Пробај MP4.')}
@@ -180,9 +209,9 @@ async function extract(c){
     const sm=document.createElement('canvas');const k=384/Math.max(full.width,full.height);
     sm.width=Math.round(full.width*k);sm.height=Math.round(full.height*k);
     sm.getContext('2d').drawImage(full,0,0,sm.width,sm.height);
-    c.frames.push({full,small:sm.toDataURL('image/jpeg',.7)});
+    c.frames.push({full,small:sm.toDataURL('image/jpeg',.7),t:v.currentTime});
   }
-  c.pick=Math.floor(n/2);
+  c.pick=Math.floor(n/2);c.dur=v.duration;
   if(c.fmt==='short'){c.arrow='0'}
   URL.revokeObjectURL(v.src);
 }
@@ -201,7 +230,7 @@ function save(){const c=C();if(!c)return;
 
 function select(i){cur=i;const c=C();
   $('fmt').value=c.fmt;$('link').value=c.link;$('ctx').value=c.ctx;$('l1').value=c.l1;$('l2').value=c.l2;$('badge').value=c.badge;$('arrow').value=c.arrow;
-  renderClips();renderFrames();renderRes();draw();}
+  renderClips();renderFrames();renderRes();renderMoments();draw();}
 
 function renderFrames(){
   const box=$('frames');box.innerHTML='';const c=C();if(!c)return;
@@ -274,6 +303,7 @@ function renderRes(){
 function apply(c,r,demo){
   c.res=r;c.demo=demo;c.state='done';
   if(Number.isInteger(r.best_frame)&&c.frames[r.best_frame])c.pick=r.best_frame;
+  if(Array.isArray(r.shorts))c.moments=r.shorts.map(m=>({start:+m.start||0,end:+m.end||Math.min((+m.start||0)+30,c.dur),text:m.overlay||'',yt_title:m.yt_title||'',description:m.description||''})).filter(m=>m.end>m.start);
   c.l1=r.thumb_line1||'';c.l2=r.thumb_line2||'';c.badge=r.badge||'';
   if(clips[cur]===c)select(cur);else renderClips();
 }
@@ -282,30 +312,139 @@ $('demo').onclick=()=>{save();const c=C();if(!c)return;const sh=c.fmt==='short';
   apply(c,{best_frame:c.pick,thumb_line1:'NIKO NIJE',thumb_line2:'OČEKIVAO!',badge:'ŠOK',
   titles:sh?['NIKO NIJE OČEKIVAO OVO 😱 #shorts','OVO SE STVARNO DESILO?! 🤯 #shorts','POGLEDAJ DO KRAJA 😳 #shorts']:['NIKO NIJE OČEKIVAO OVO 😱 (POGLEDAJ DO KRAJA)','OVO SE STVARNO DESILO… 😳🔥','NAJLUĐI TRENUTAK OVE NEDELJE?! 🤯'],
   description:sh?'Niko nije očekivao ovo 😱 Pišite u komentarima šta mislite! 👇\n\n#shorts #balkan #kliperčina':'NIKO NIJE OČEKIVAO OVO 😱\n\nPogledajte šta se desilo u ovom klipu!\n\n👇 Pišite u komentarima šta mislite!\n\n🔔 Zapratite kanal i uključite zvonce!\n👍 Lajk za još ovakvih klipova!\n\n📌 Kliperčina – najbolji klipovi sa Balkana'+(c.link?'\n🎥 Original: '+c.link:''),
-  tags:['kliperčina','balkan klipovi','smešni klipovi','srpski jutjuberi'].concat(sh?['shorts']:[])},true);
+  tags:['kliperčina','balkan klipovi','smešni klipovi','srpski jutjuberi'].concat(sh?['shorts']:[]),
+  shorts:[{start:Math.max(0,c.dur*.3),end:Math.min(c.dur,c.dur*.3+30),overlay:'NIKO NIJE OČEKIVAO OVO 😱',yt_title:'NIKO NIJE OČEKIVAO OVO 😱 #shorts',description:'Niko nije očekivao ovo 😱 Pišite u komentarima! 👇\n\n#shorts #balkan #kliperčina'}]},true);
   st('Ова е демо со пример-текст. За вистински резултат стави API клуч.')};
+
+function wavFrom(data,rate){
+  const n=data.length,buf=new ArrayBuffer(44+n*2),d=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+  d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,data[i]));d.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true)}
+  return new Blob([buf],{type:'audio/wav'});
+}
+async function audioOf(file){
+  const ac=new AudioContext();const dec=await ac.decodeAudioData(await file.arrayBuffer());ac.close();
+  const sec=Math.min(dec.duration,780);const off=new OfflineAudioContext(1,Math.ceil(sec*16000),16000);
+  const s=off.createBufferSource();s.buffer=dec;s.connect(off.destination);s.start(0);
+  return wavFrom((await off.startRendering()).getChannelData(0),16000);
+}
+const mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
 async function analyze(c,key,model){
   c.state='work';renderClips();
   const sh=c.fmt==='short';let transcript='';
   if($('tr').checked){
-    if(c.file.size>25*1048576)st(c.name+': над 25 MB, без транскрипција...');
+    if(c.file.size>700*1048576)st(c.name+': фајлот е преголем за звук, продолжувам без...');
     else{st(c.name+': го слушам звукот...');
-      const fd=new FormData();fd.append('file',c.file,c.name);fd.append('model','gpt-4o-mini-transcribe');
-      const tr=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});
-      const tj=await tr.json();if(!tr.ok)throw new Error(tj.error?.message||'Грешка при транскрипција');transcript=tj.text||''}
+      let wav=null;try{wav=await audioOf(c.file)}catch(e){st(c.name+': нема звук или не можам да го прочитам, продолжувам...')}
+      if(wav){const fd=new FormData();fd.append('file',wav,'audio.wav');fd.append('model','whisper-1');fd.append('response_format','verbose_json');
+        const tr=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});
+        const tj=await tr.json();if(!tr.ok)throw new Error(tj.error?.message||'Грешка при транскрипција');
+        transcript=(tj.segments||[]).map(g=>'['+g.start.toFixed(1)+'-'+g.end.toFixed(1)+'] '+g.text.trim()).join('\n')||tj.text||''}
+    }
   }
   st(c.name+': AI го гледа клипот и пишува...');
-  const sys='Ti si najbolji YouTube clickbait stručnjak za Balkan clip kanal "Kliperčina". Pišeš na srpskom latinicom. Stil: MAKSIMALNO CLICKBAIT – šok, radoznalost, drama, "NIKO NIJE OČEKIVAO", "POLUDEO", "OVO JE KRAJ", pitanja, (POGLEDAJ DO KRAJA), ali UVEK zasnovano na onome što se stvarno vidi ili čuje u klipu. Ne izmišljaj imena i događaje kojih nema u kontekstu, transkriptu ili slikama. '+
-    (sh?'Ovo je SHORTS (vertikalni klip): naslovi do 60 znakova sa #shorts na kraju; opis 1-2 kratke rečenice + pitanje za komentare + 3-5 hešteg uključujući #shorts.':'Ovo je dugo video (16:9): naslovi do 70 znakova; opis: prva rečenica jaka, kratko šta se desilo, pitanje za komentare, poziv na pretplatu, linija \'📌 Kliperčina – najbolji klipovi sa Balkana\', linija \'🎥 Original: <link>\' ako postoji link, na kraju 3-5 hešteg.')+
-    ' Vrati SAMO JSON: {"best_frame":broj kadra 0-'+(c.frames.length-1)+' najbolji za thumbnail (izraz lica, emocija, akcija),"thumb_line1":"1-2 reči VELIKIM SLOVIMA","thumb_line2":"1-2 reči VELIKIM SLOVIMA, najjači šok deo","badge":"kratka oznaka do 8 znakova ili prazno","titles":[5 naslova VELIKIM SLOVIMA sa 1-2 emoji, različiti uglovi],"description":"...","tags":[15-25 tagova: imena ljudi, tema, varijante pisanja]}';
-  const content=[{type:'text',text:'Link originala: '+(c.link||'nema')+'\nKontekst od autora: '+(c.ctx||'nema')+'\nTranskript: '+(transcript.slice(0,6000)||'nema')+'\nKadrovi redom od 0:'}];
+  const src=$('src').value.trim().replace(/^@/,'');
+  const sys='Ti si najbolji YouTube clickbait stručnjak za Balkan clip kanal "Kliperčina". Pišeš na srpskom latinicom. Stil: MAKSIMALNO CLICKBAIT i ŠOKANTNO – šok, radoznalost, drama, "NIKO NIJE OČEKIVAO", "POLUDEO", "OVO JE KRAJ", pitanja, (POGLEDAJ DO KRAJA), ali UVEK zasnovano na onome što se stvarno vidi ili čuje u klipu. Ne izmišljaj imena i događaje kojih nema u kontekstu, transkriptu ili slikama. '+
+    (sh?'Ovo je SHORTS (vertikalni klip): naslovi do 60 znakova sa #shorts na kraju; opis 1-2 kratke rečenice + pitanje za komentare + 3-5 hešteg uključujući #shorts.':'Ovo je dugo video (16:9): naslovi do 70 znakova; opis: prva rečenica jaka, kratko šta se desilo, pitanje za komentare, poziv na pretplatu, linija \'📌 Kliperčina – najbolji klipovi sa Balkana\', linija \'🎥 Original: <link ili @kanal>\', na kraju 3-5 hešteg.')+
+    ' Takođe izaberi do 3 NAJJAČA momenta za YouTube Shorts (svaki 15-58 sekundi, ceo smisao, počni malo pre udarnog dela; koristi vremena iz transkripta ili kadrova). Vrati SAMO JSON: {"best_frame":broj kadra 0-'+(c.frames.length-1)+' najbolji za thumbnail (izraz lica, emocija, akcija),"thumb_line1":"1-2 reči VELIKIM SLOVIMA","thumb_line2":"1-2 reči VELIKIM SLOVIMA, najjači šok deo","badge":"kratka oznaka do 8 znakova ili prazno","titles":[5 naslova VELIKIM SLOVIMA sa 1-2 emoji, različiti uglovi],"description":"...","tags":[15-25 tagova: imena ljudi, tema, varijante pisanja],"shorts":[{"start":sekunde,"end":sekunde,"overlay":"tekst preko videa 3-7 reči VELIKIM SLOVIMA sa 1 emoji","yt_title":"naslov do 60 znakova sa #shorts","description":"1-2 rečenice + pitanje + hešteg uključujući #shorts'+(src?' i liniju 🎥 Original: @'+src:'')+'"}]}';
+  const content=[{type:'text',text:'Link originala: '+(c.link||'nema')+'\nKanal originala: '+(src?'@'+src:'nema')+'\nTrajanje: '+Math.round(c.dur||0)+' s\nKontekst od autora: '+(c.ctx||'nema')+'\nTranskript sa vremenima (sekunde):\n'+(transcript.slice(0,12000)||'nema')+'\nKadrovi redom od 0 (vreme u sekundama): '+c.frames.map((f,i)=>i+'@'+Math.round(f.t)).join(', ')}];
   c.frames.forEach(f=>content.push({type:'image_url',image_url:{url:f.small,detail:'low'}}));
   const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
     body:JSON.stringify({model,response_format:{type:'json_object'},messages:[{role:'system',content:sys},{role:'user',content}]})});
   const j=await res.json();if(!res.ok)throw new Error(j.error?.message||'Грешка од OpenAI');
   apply(c,JSON.parse(j.choices[0].message.content),false);
 }
+
+/* ---------- Shorts ---------- */
+function renderMoments(){
+  const box=$('moments');box.innerHTML='';const c=C();
+  if(!c||!c.moments.length){box.innerHTML='<p class="note">Моментите ќе се појават по анализата.</p>';return}
+  c.moments.forEach((m,i)=>{
+    const d=document.createElement('div');d.className='mom';
+    const mk=(lab,val,on,type)=>{const l=document.createElement('label');l.textContent=lab;const inp=document.createElement('input');inp.type='text';inp.value=val;inp.oninput=()=>on(inp.value);l.appendChild(inp);return l};
+    d.append(
+      mk('Од (м:сс)',mmss(m.start),v=>m.start=parseT(v)),
+      mk('До (м:сс)',mmss(m.end),v=>m.end=parseT(v)),
+      mk('Текст горе на видеото',m.text,v=>m.text=v));
+    const b=document.createElement('button');b.className='go';b.textContent='Направи Shorts';b.style.flex='none';b.onclick=()=>makeShort(c,m,b);d.appendChild(b);
+    box.appendChild(d)});
+}
+function parseT(v){const p=String(v).trim().split(':').map(Number);return p.length>1?p[0]*60+(p[1]||0):(p[0]||0)}
+$('addM').onclick=()=>{const c=C();if(!c)return;const s=Math.max(0,(c.frames[c.pick]?.t||0)-5);
+  c.moments.push({start:s,end:Math.min(c.dur||s+30,s+30),text:($('l1').value+' '+$('l2').value).trim(),yt_title:'',description:''});renderMoments()};
+
+function wrapLines(x,t,maxW){const words=t.split(/\s+/).filter(Boolean),lines=[];let l='';
+  for(const w of words){const tt=l?l+' '+w:w;if(x.measureText(tt).width>maxW&&l){lines.push(l);l=w}else l=tt}if(l)lines.push(l);return lines}
+
+function overlayCanvas(text,src){
+  const o=document.createElement('canvas');o.width=1080;o.height=1920;const x=o.getContext('2d');
+  text=(text||'').toUpperCase();let size=104,lines;
+  do{x.font='italic 900 '+size+'px Montserrat';lines=wrapLines(x,text,960);size-=6}while(lines.length>3&&size>50);size+=6;
+  x.textAlign='center';x.textBaseline='top';x.lineJoin='round';
+  lines.forEach((l,i)=>{const y=230+i*size*1.02,last=i===lines.length-1&&lines.length>1;
+    x.shadowColor=last?'rgba(255,90,0,.95)':'rgba(255,140,0,.85)';x.shadowBlur=30;x.strokeStyle='#000';x.lineWidth=size*.16;x.strokeText(l,540,y);
+    x.shadowBlur=0;x.fillStyle=last?'#FFD400':'#FFFFFF';x.fillText(l,540,y)});
+  // watermark
+  x.textAlign='left';x.textBaseline='middle';x.font='italic 900 40px Montserrat';
+  const tw=x.measureText('KLIPERČINA').width;x.font='700 30px Montserrat';const s2=src?'Izvor: @'+src:'';const sw=s2?x.measureText(s2).width:0;
+  const bw=Math.max(16+70+16+tw+24,sw+48),bh=s2?128:84,bx=(1080-bw)/2,by=1330;
+  rr(x,bx,by,bw,bh,22);x.fillStyle='rgba(17,17,20,.82)';x.fill();
+  const rx=bx+(bw-(70+16+tw))/2;rr(x,rx,by+16,70,50,14);x.fillStyle='#FF2E3B';x.fill();
+  x.fillStyle='#fff';x.beginPath();x.moveTo(rx+27,by+29);x.lineTo(rx+47,by+41);x.lineTo(rx+27,by+53);x.closePath();x.fill();
+  x.font='italic 900 40px Montserrat';x.fillStyle='#fff';x.fillText('KLIPER',rx+86,by+42);x.fillStyle='#FFD400';x.fillText('ČINA',rx+86+x.measureText('KLIPER').width,by+42);
+  if(s2){x.font='700 30px Montserrat';x.fillStyle='#e8e8ee';x.textAlign='center';x.fillText(s2,540,by+98)}
+  return o;
+}
+
+let recording=false;
+async function makeShort(c,m,btn){
+  if(recording)return;
+  if(!(m.end>m.start)){st('Крајот мора да е после почетокот.');return}
+  if(m.end-m.start>60)st('Внимание: Shorts треба да е до 60 секунди.');
+  await document.fonts.load('italic 900 80px Montserrat').catch(()=>{});
+  recording=true;btn.disabled=true;const old=btn.textContent;
+  const src=$('src').value.trim().replace(/^@/,''),mode=$('smode').value;
+  const ov=overlayCanvas(m.text,src);
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');
+  const bg=document.createElement('canvas');bg.width=54;bg.height=96;const bx=bg.getContext('2d');
+  const v=document.createElement('video');v.src=URL.createObjectURL(c.file);v.playsInline=true;v.preload='auto';
+  const ac=new AudioContext();await ac.resume();
+  try{
+    await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=j});
+    const node=ac.createMediaElementSource(v),dest=ac.createMediaStreamDestination();node.connect(dest);
+    const stream=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+    const mime=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+    const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:8e6});const chunks=[];
+    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    const done=new Promise(r=>rec.onstop=r);
+    await seek(v,m.start);
+    const vw=v.videoWidth,vh=v.videoHeight,len=m.end-m.start;
+    const frame=()=>{
+      const s=Math.max(54/vw,96/vh);bx.drawImage(v,(54-vw*s)/2,(96-vh*s)/2,vw*s,vh*s);
+      x.imageSmoothingEnabled=true;x.drawImage(bg,0,0,1080,1920);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,1080,1920);
+      if(mode==='crop'){const k=Math.max(1080/vw,1920/vh);x.drawImage(v,(1080-vw*k)/2,(1920-vh*k)/2,vw*k,vh*k);x.fillStyle='rgba(0,0,0,.15)';x.fillRect(0,0,1080,560)}
+      else{const k=Math.min(1080/vw,(vw>vh?1:1260/vh));const w=vw*(vw>vh?1080/vw:k),h=vh*(vw>vh?1080/vw:k);x.drawImage(v,(1080-w)/2,vw>vh?Math.max(620,(1920-h)/2):560,w,h)}
+      x.drawImage(ov,0,0);
+    };
+    rec.start(1000);await v.play();
+    await new Promise(res=>{const tick=()=>{frame();const p=Math.min(1,(v.currentTime-m.start)/len);
+      btn.textContent='Снимам '+Math.round(p*100)+'%';
+      if(v.currentTime>=m.end||v.ended){res();return}requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+    v.pause();rec.stop();await done;
+    const real=(chunks[0]&&chunks[0].type)||rec.mimeType||mime||'video/webm',blob=new Blob(chunks,{type:real}),url=URL.createObjectURL(blob),ext=real.includes('mp4')?'mp4':'webm';
+    $('shortOut').style.display='flex';$('shortVid').src=url;
+    const a=$('sDl');a.href=url;a.download=c.name.replace(/\.[^.]+$/,'')+'-short-'+Math.round(m.start)+'s.'+ext;a.textContent='Симни видео ('+ext.toUpperCase()+', '+(blob.size/1048576).toFixed(1)+' MB)';
+    $('sTitle').value=m.yt_title||(m.text?m.text+' #shorts':'');
+    $('sDesc').value=m.description||((m.text||'')+'\n\nPišite u komentarima šta mislite! 👇'+(src?'\n🎥 Original: @'+src:'')+'\n\n#shorts #balkan #kliperčina');
+    st('Shorts е готов! Погледни го и симни го.');$('shortOut').scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(e){st('Грешка при Shorts: '+(e.message||e))}
+  ac.close();recording=false;btn.disabled=false;btn.textContent=old;
+}
+$('cSTitle').onclick=e=>copyBtn($('sTitle').value,e.target);
+$('cSDesc').onclick=e=>copyBtn($('sDesc').value,e.target);
 
 async function runList(list){
   if(busy)return;save();
