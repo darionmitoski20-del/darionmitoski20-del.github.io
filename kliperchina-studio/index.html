@@ -88,7 +88,7 @@ canvas#thumb{border-radius:10px;background:#000;display:block;max-width:100%;max
 <input type="text" id="model" value="gpt-4o-mini">
 </label>
 <label class="check"><input type="checkbox" id="tr" checked> Транскрибирај го звукот (до 25 MB)</label>
-<p class="note">Клучот се чува само во твојот прелистувач.</p>
+<p class="note"><span id="keyOk" style="color:#3ddc84;font-weight:700"></span> Клучот се чува само во твојот прелистувач.</p>
 <div class="row">
 <button class="go" id="run" disabled>Анализирај овој</button>
 <button class="yel" id="runAll" disabled>Анализирај ги сите</button>
@@ -136,6 +136,12 @@ const clips=[];let cur=-1,busy=false;
 const C=()=>clips[cur];
 
 try{$('key').value=localStorage.getItem('kc_key')||'';$('model').value=localStorage.getItem('kc_model')||'gpt-4o-mini'}catch(e){}
+function saveKey(){const k=$('key').value.trim(),m=$('model').value.trim();
+  try{localStorage.setItem('kc_key',k);localStorage.setItem('kc_model',m||'gpt-4o-mini');
+    $('keyOk').textContent=k?(k.startsWith('sk-')?'Зачувано ✓':'Зачувано, но клучот обично почнува со sk-'):''}
+  catch(e){$('keyOk').textContent='Прелистувачот не дозволува зачувување (приватен режим?). Клучот работи до затворање.'}}
+['input','change','paste'].forEach(ev=>{$('key').addEventListener(ev,()=>setTimeout(saveKey,0));$('model').addEventListener(ev,()=>setTimeout(saveKey,0))});
+if($('key').value)$('keyOk').textContent='Зачувано ✓';
 
 const drop=$('drop');
 drop.onclick=()=>$('file').click();
