@@ -382,7 +382,7 @@ function drawThumb(cv,c,V,sh){
     if(sh){const g=x.createLinearGradient(0,0,0,H*.45);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
       drawCutout(x,fo,W/2,H+40,H*.66,W*1.05);titleBlock(x,l1,l2,W/2,170,'center',980,120,190)}
     else{const g=x.createLinearGradient(0,0,W*.6,0);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-      drawCutout(x,fo,W*.71,H+30,H*1.08,W*.62);titleBlock(x,l1,l2,xm?62:46,xm?60:44,'left',640,100,156)}
+      drawCutout(x,fo,W*.71,H+30,H*.94,W*.62);titleBlock(x,l1,l2,xm?62:46,xm?60:44,'left',640,100,156)}
   }else if(tpl==='reaction'){
     cover(x,im,0,0,W,H,V.zoom,isFinite(+V.fx)?V.fx:.75,V.fy);
     const g=x.createLinearGradient(0,0,W*.75,0);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
