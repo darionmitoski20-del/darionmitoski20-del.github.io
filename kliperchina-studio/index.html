@@ -274,7 +274,9 @@ function getSeg(){
   if(!segP)segP=(async()=>{
     const m=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MPV+'/vision_bundle.mjs');
     const fs=await m.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MPV+'/wasm');
-    const urls=['https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Square/resolve/main/selfie_segmenter.tflite',
+    const urls=['https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Multiclass/resolve/main/selfie_multiclass_256x256.tflite',
+      'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite',
+      'https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Square/resolve/main/selfie_segmenter.tflite',
       'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'];
     let err;for(const u of urls){try{return await m.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:u,delegate:'CPU'},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true})}catch(e){err=e}}
     throw err||new Error('segmenter');
@@ -284,8 +286,8 @@ function getSeg(){
 async function ensureSeg(f){
   if(!f||!f.full)return null;if(f.seg!==undefined)return f.seg;
   try{
-    const sg=await getSeg();const r=sg.segment(f.full);const ms=r.confidenceMasks||[];const mk=ms[ms.length>1?1:0];
-    const w=mk.width,h=mk.height,d=mk.getAsFloat32Array().slice();ms.forEach(k=>k.close&&k.close());r.close&&r.close();
+    const sg=await getSeg();const r=sg.segment(f.full);const ms=r.confidenceMasks||[];const mk=ms[0];
+    const w=mk.width,h=mk.height,d=mk.getAsFloat32Array().slice();if(ms.length>1)for(let i=0;i<d.length;i++)d[i]=1-d[i];ms.forEach(k=>k.close&&k.close());r.close&&r.close();
     const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d'),id=x.createImageData(w,h);
     let x0=w,y0=h,x1=0,y1=0,n=0;
     for(let i=0;i<w*h;i++){const p=d[i],a=p<.35?0:p>.65?255:Math.round((p-.35)/.3*255);const o=i*4;id.data[o]=id.data[o+1]=id.data[o+2]=255;id.data[o+3]=a;
@@ -366,6 +368,7 @@ function wmark(x,X,Y){
   x.textBaseline='middle';x.fillText('KLIPER',X+72,Y+27);x.fillStyle='#FFD400';x.fillText('ČINA',X+72+x.measureText('KLIPER').width,Y+27);x.restore();
 }
 
+window.__kc={get drawThumb(){return drawThumb},get ensureSeg(){return ensureSeg}};
 function drawThumb(cv,c,V,sh){
   const W=sh?1080:1280,H=sh?1920:720;cv.width=W;cv.height=H;
   const x=cv.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,W,H);
