@@ -34,10 +34,18 @@ jobs:
           TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
           TEST: ${{ github.event.inputs.test }}
           NODE_OPTIONS: --dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=2000
+      - name: Втор дел — стратегијата на Милош
+        continue-on-error: true
+        run: node puls/bot/milos.mjs
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST: ${{ github.event.inputs.test }}
+          NODE_OPTIONS: --dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=2000
       - name: Запамти ги последните сигнали
         if: github.event.inputs.test != 'true'
         run: |
           git config user.name "puls-bot"
           git config user.email "puls-bot@users.noreply.github.com"
-          git add puls/bot/state.json puls/data
+          git add puls/bot/state.json puls/bot/milos-state.json puls/data
           git diff --cached --quiet || (git commit -m "Пулс бот: состојба на сигнали [skip ci]" && git push)

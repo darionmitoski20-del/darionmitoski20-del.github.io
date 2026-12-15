@@ -11,6 +11,7 @@ const HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com', 'ht
 const STATE = new URL('./state.json', import.meta.url);
 const SITE = 'https://darionmitoski20-del.github.io/puls/';
 const {TELEGRAM_TOKEN: TOKEN, TELEGRAM_CHAT_ID: CHAT, TEST, TWELVEDATA_KEY: TD_KEY} = process.env;
+const PTAG = '📈 ПУЛС · тренд стратегија';
 const pair = c => STOCKS.includes(c) ? `${c} (акција)` : `${c}/USDT`;
 
 const fmt = p => p >= 1 ? p.toLocaleString('en-US', {minimumFractionDigits: p >= 100 ? 2 : 4, maximumFractionDigits: p >= 100 ? 2 : 4})
@@ -62,6 +63,7 @@ function message(coin, tfName, v, so, hs, at) {
     `волумен ${v.vr.toFixed(1)}× од просекот`,
   ].join(', ');
   return [
+    PTAG,
     `${long ? '🟢 LONG' : '🔴 SHORT'} · ${pair(coin)} · ${tfName}`,
     `Влез: $${fmt(entry)} · 🕒 ${when(at, false)}`,
     `📨 Испратено: ${when(Date.now())}`,
@@ -173,7 +175,7 @@ async function track(coin, tf, k) {
     const line = res === 'win' ? `🎯 ${head}\nСтигна целта: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
       : res === 'loss' ? `🛑 ${head}\nГо фати стопот: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
       : `⏰ ${head}\nИстече по ${MAX_BARS} свеќи без цел или стоп. Затворен на $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`;
-    await send(`${line}\nВлез: $${fmt(o.entry)} · ${when(openedAt, false)}\nЗатворен: ${when(closedAt, false)} (траеше ${dur(closedAt - openedAt)})\n\n${totalsLine()}`);
+    await send(`${PTAG}\n${line}\nВлез: $${fmt(o.entry)} · ${when(openedAt, false)}\nЗатворен: ${when(closedAt, false)} (траеше ${dur(closedAt - openedAt)})\n\n${totalsLine()}`);
     sent++;
   }
 }
