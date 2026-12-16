@@ -111,6 +111,8 @@ if (TEST === 'true') {
   }
 }
 
+// се праќа само на 4 ч и 1 ден: на 15 мин и 1 ч стратегијата губи на подолги податоци (тест 15.12.2026)
+const SEND_TFS = ['4h', '1d'], MAX_SAME = 2;
 const MAX_BARS = 48;           // сигнал без исход по 48 свеќи се затвора по тековна цена
 const sign = x => (x >= 0 ? '+' : '') + x.toFixed(1).replace('.', ',');
 const TFNAME = Object.fromEntries(TFS);
@@ -233,7 +235,11 @@ for (const [coin, kind] of JOBS) for (const [tf, tfName] of TFS) {
   // праќаме само: не на 15 мин (губи поради провизии), поминат скриен тест и вкупно во плус во минатото
   // не праќаме нов сигнал ако веќе има отворен во иста насока на истата коина и рамка
   const already = state.open.some(o => o.key === key && o.dir === v.dir);
-  if (v.dir && tf !== '15m' && passed && hs.sum > 0 && v.dir !== prev && !already) {
+  // коините се движат заедно: најмногу 2 отворени сигнали во иста насока на иста рамка и пазар
+  // (тест: на 4 ч најлошиот пад падна од 176R на 32R)
+  const same = state.open.filter(o => o.tf === tf && o.dir === v.dir && STOCKS.includes(o.coin) === (kind === 'stock')).length;
+  if (v.dir && SEND_TFS.includes(tf) && same >= MAX_SAME) console.log(`${coin} ${tf}: прескокнат, веќе има ${same} отворени во иста насока`);
+  if (v.dir && SEND_TFS.includes(tf) && passed && hs.sum > 0 && v.dir !== prev && !already && same < MAX_SAME) {
     await send(message(coin, tfName, v, so, hs, closeTime(coin, tf, k[n - 1].t)));
     openSignal(coin, tf, v, k[n - 1].t);
     sent++;
