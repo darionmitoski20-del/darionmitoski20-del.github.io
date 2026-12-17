@@ -1,7 +1,7 @@
 // Пулс · втор дел: стратегијата на Милош HundredX („liquidity sweep“)
 // Ликвидност = недопрени дна/врвови на 4 ч. Сигнал кога на 15 мин или 1 ч свеќата фитилува
 // под (над) таа ликвидност и затвора назад над (под) неа, во насока на 4-часовниот тренд.
-// Стоп зад фитилот, цел = следната недопрена ликвидност на спротивната страна.
+// Стоп 2×ATR зад фитилот, цел = следната недопрена ликвидност на спротивната страна.
 // Посебна состојба (milos-state.json) за да не се меша со статистиката на Пулс.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators} from './logic.mjs';
@@ -9,7 +9,7 @@ import {indicators} from './logic.mjs';
 const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC', 'ENA'];
 const TFS = [['15m', '15 мин', 96], ['1h', '1 ч', 48]];       // рамка за реакција, име, макс. свеќи
 const MS = {'15m': 9e5, '1h': 36e5, '4h': 144e5};
-const L = 3, FEE = 0.002;
+const L = 3, FEE = 0.002, BUF = 2, MIN_RR = 2;   // стоп 2×ATR зад фитилот, цел најмалку 1:2 (тест 17.12: −61R → −6R)
 const HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com', 'https://api.binance.us'];
 const STATE = new URL('./milos-state.json', import.meta.url);
 const SITE = 'https://darionmitoski20-del.github.io/puls/#milos';
@@ -81,14 +81,14 @@ function sweepAt(k, i, P, h4, tf) {
     if (p.side === 1 && b.h > p.lvl && b.c < p.lvl && (!best || p.lvl > best.lvl)) best = {dir: -1, lvl: p.lvl};
   }
   if (!best) return null;
-  const a = atrOf(k)[i], dir = best.dir, entry = b.c, stop = dir === 1 ? b.l - 0.1 * a : b.h + 0.1 * a;
+  const a = atrOf(k)[i], dir = best.dir, entry = b.c, stop = dir === 1 ? b.l - BUF * a : b.h + BUF * a;
   let tgt = null;
   for (const p of live) { if (p.side !== dir || hit(p, b)) continue;
     if (dir === 1 && p.lvl > entry && (tgt === null || p.lvl < tgt)) tgt = p.lvl;
     if (dir === -1 && p.lvl < entry && (tgt === null || p.lvl > tgt)) tgt = p.lvl; }
   if (tgt === null) return null;
   const rr = Math.abs(tgt - entry) / Math.abs(entry - stop);
-  if (rr < 1) return null;
+  if (rr < MIN_RR) return null;
   return {dir, lvl: best.lvl, entry, stop, tgt, rr, wick: dir === 1 ? b.l : b.h};
 }
 
@@ -144,7 +144,7 @@ for (const coin of COINS) {
         `${long ? '🟢 LONG' : '🔴 SHORT'} · ${coin}/USDT · ${tfName}`,
         `Влез: $${fmt(s.entry)} · 🕒 ${when(at, false)}`,
         `📨 Испратено: ${when(Date.now())}`,
-        `Стоп: $${fmt(s.stop)} (${chg(s.entry, s.stop)}) · зад фитилот`,
+        `Стоп: $${fmt(s.stop)} (${chg(s.entry, s.stop)}) · 2×ATR зад фитилот`,
         `Цел: $${fmt(s.tgt)} (${chg(s.entry, s.tgt)}) · спротивната ликвидност на 4 ч`,
         `Ризик / добивка 1 : ${s.rr.toFixed(1).replace('.', ',')} · провизијата изнесува ${feeR.toFixed(2).replace('.', ',')}R`,
         '',
