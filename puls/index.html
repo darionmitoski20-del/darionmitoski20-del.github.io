@@ -40,7 +40,7 @@ header{padding:20px 0 8px}
 <header class="wrap">
   <div class="top">
     <div class="logo">Пулс<b>.</b> <span class="mute" style="font-weight:400;font-size:15px">прототип за крипто сигнали</span></div>
-    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош (втор дел)</a><div id="status" class="mute">Вчитувам цени…</div></div>
+    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><div id="status" class="mute">Вчитувам цени…</div></div>
   </div>
   <div class="bar" id="mkts" role="group" aria-label="Пазар"></div>
   <div class="bar" id="coins" role="group" aria-label="Коина"></div>
@@ -186,6 +186,21 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     <tr><td>Пулс главна, 4 ч (за споредба)</td><td>1090</td><td>31%</td><td class="up">+57,1R</td><td class="up">+29,1R</td></tr>
   </tbody></table></div>
   <p class="mute" id="mupd" style="margin-top:12px;font-size:13px">Податоци: 15 мин за 83 дена, 1 ч за 208 дена, 4 ч за 500 дена. Тесниот стоп значи дека провизијата е голем дел од ризикот.</p>
+</section>
+
+<section class="bt" id="ai">
+  <h2>Трет дел: 🤖 AI анализа <span class="badge b-mid">Експеримент</span></h2>
+  <p class="mute" style="margin-bottom:12px">На секои 4 часа AI агент (OpenAI) ги анализира 11-те коини: свеќите на 4 ч и 1 ден, индикаторите, што велат Пулс и Милош, и свежи вести од интернет. За секоја коина вели LONG, SHORT или чекај, со стоп и цел. Ботот ги одбива предлозите со стоп потесен од ATR или ризик/добивка под 1 : 1,5, и праќа најмногу 2 отворени во иста насока. Пораките се потпишани со 🤖 AI АНАЛИЗА.</p>
+  <p id="aimkt" style="margin-bottom:8px"></p>
+  <p class="mute" id="ainews" style="margin-bottom:16px"></p>
+  <div class="stats" id="aistats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последна анализа по коина</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Коина</th><th>AI вели</th><th>Сигурност</th><th>Зошто</th></tr></thead><tbody id="ailatest"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Стоп</th><th>Цел</th><th>Р/Д</th><th>Време на влез</th></tr></thead><tbody id="aiopen"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="aihist"></tbody></table></div>
+  <p class="mute" id="aiupd" style="margin-top:12px;font-size:13px"></p>
 </section>
 
 <section class="bt" id="ledger">
@@ -479,6 +494,24 @@ async function loadMilos(){
   }catch(e){$('mstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
 }
 loadMilos();setInterval(loadMilos,300000);
+async function loadAI(){
+  const side=d=>d===1?'LONG':'SHORT',dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`};
+  const sg=x=>(x>=0?'+':'')+x.toFixed(1);
+  try{
+    const r=await fetch('bot/ai-state.json',{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();
+    const H=S.history||[],O=S.open||[],L=S.latest||{},w=H.filter(x=>x.res==='win').length,l=H.filter(x=>x.res==='loss').length,sum=H.reduce((a,x)=>a+x.rNet,0);
+    $('aimkt').textContent=S.market?'Пазар: '+S.market:'Уште нема анализа. Ќе се појави по првото пуштање со OpenAI клуч.';
+    $('ainews').textContent=S.news?'Вести: '+S.news:'';
+    $('aistats').innerHTML=[[H.length?Math.round(w/H.length*100)+'%':'—','погодоци'],[sg(sum)+'R','вкупно, со провизии'],[`${w} / ${l}`,'погодоци / стопови'],[O.length,'отворени сега']].map(([a,b])=>`<div><div class="big">${esc(a)}</div><div>${b}</div></div>`).join('');
+    const ks=Object.keys(L);
+    $('ailatest').innerHTML=ks.length?ks.map(c=>{const x=L[c],cl=x.action==='LONG'?'up':x.action==='SHORT'?'dn':'mute';return`<tr><td><b>${esc(c)}</b></td><td class="${cl}">${x.action==='WAIT'?'Чекај':esc(x.action)}</td><td>${esc(String(x.conf))}%</td><td class="mute">${esc(x.reason)}${x.note?' ('+esc(x.note)+')':''}</td></tr>`}).join(''):'<tr><td class="mute">Уште нема анализа.</td></tr>';
+    $('aiopen').innerHTML=O.length?O.map(o=>`<tr><td><b>${esc(o.coin)}</b> 4 ч <span class="${o.dir===1?'up':'dn'}">${side(o.dir)}</span></td><td>$${fmt(+o.entry)}</td><td>$${fmt(+o.stop)}</td><td>$${fmt(+o.tgt)}</td><td>1 : ${(+o.rr).toFixed(1)}</td><td class="mute">${esc(dt(o.at))}</td></tr>`).join(''):'<tr><td class="mute">Нема отворени сигнали.</td></tr>';
+    const R={win:['🎯 Цел','up'],loss:['🛑 Стоп','dn'],expired:['⏰ Истечен','wt']};
+    $('aihist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td><b>${esc(h.coin)}</b> 4 ч ${side(h.dir)}</td><td class="${(R[h.res]||R.expired)[1]}">${(R[h.res]||R.expired)[0]}</td><td>${sg(+h.pct)}%</td><td>${sg(+h.rNet)}R</td><td class="mute">${esc(dt(h.closedAt))}</td></tr>`).join(''):'<tr><td class="mute">Уште нема затворени сигнали.</td></tr>';
+    $('aiupd').textContent=S.analyzedAt?'Последна AI анализа: '+dt(S.analyzedAt):'';
+  }catch(e){$('aistats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
+}
+loadAI();setInterval(loadAI,300000);
 }
 </script>
 </body>
