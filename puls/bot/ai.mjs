@@ -1,12 +1,12 @@
 // Пулс · трет дел: 🤖 AI анализа (OpenAI)
-// На секои 4 часа (по затворање на 4-часовната свеќа) AI агентот ги анализира 11-те коини:
+// На секои 4 часа (по затворање на 4-часовната свеќа) AI агентот ги анализира 5-те коини (BTC, ETH, SOL, BNB, XRP):
 // свеќи 4ч и 1д, индикатори, што велат Пулс и Милош, и свежи вести (пребарување на интернет).
 // За секоја коина: LONG / SHORT / ЧЕКАЈ со влез, стоп, цел и објаснување на македонски.
 // Неговите сигнали се следат до цел или стоп во ai-state.json, одделно од Пулс и Милош.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators, verdict} from './logic.mjs';
 
-const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC', 'ENA'];
+const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP'];   // AI анализира само 5 најликвидни коини
 const H4 = 144e5, MAX_BARS = 42, FEE = 0.002, MIN_RR = 1.5, MAX_NEW = 3;   // 42 свеќи по 4 ч = 7 дена
 const HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com', 'https://api.binance.us'];
 const STATE = new URL('./ai-state.json', import.meta.url);
