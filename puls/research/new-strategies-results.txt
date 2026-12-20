@@ -1,0 +1,32 @@
+4h donchian стоп 2×ATR цел 2R: 621 тр, 41% погодок, нето +66R (без пров. 99R) | стари 35R | скриени(2×) 19R | пад −73R | LONG -0 SHORT 67
+   BTC +13 · ETH -1 · SOL +1 · BNB +7 · XRP +25 · DOGE -1 · ADA +11 · AVAX -3 · LINK +2 · LTC -2 · ENA +15
+4h donchian стоп 2×ATR цел 3R: 555 тр, 37% погодок, нето +99R (без пров. 130R) | стари 47R | скриени(2×) 41R | пад −66R | LONG 10 SHORT 89
+   BTC +17 · ETH +13 · SOL +14 · BNB +6 · XRP +22 · DOGE +6 · ADA +11 · AVAX -2 · LINK -7 · LTC +7 · ENA +11
+4h meanrev стоп 2×ATR цел 2R: 62 тр, 47% погодок, нето +21R (без пров. 24R) | стари 12R | скриени(2×) 8R | пад −6R | LONG 0 SHORT 21
+   BTC +2 · ETH +2 · SOL +5 · BNB +1 · XRP +3 · DOGE +1 · ADA -3 · AVAX +4 · LINK +3 · LTC +4 · ENA +2
+4h meanrev стоп 2×ATR цел 3R: 62 тр, 39% погодок, нето +22R (без пров. 25R) | стари 8R | скриени(2×) 13R | пад −8R | LONG 2 SHORT 19
+   BTC -0 · ETH -4 · SOL +5 · BNB -2 · XRP +6 · DOGE +1 · ADA -2 · AVAX +5 · LINK +4 · LTC +5 · ENA +5
+4h pullback стоп 2×ATR цел 2R: 347 тр, 44% погодок, нето +43R (без пров. 60R) | стари -3R | скриени(2×) 39R | пад −40R | LONG -24 SHORT 66
+   BTC -3 · ETH +6 · SOL -1 · BNB +3 · XRP +6 · DOGE -3 · ADA +11 · AVAX +9 · LINK +6 · LTC +7 · ENA +1
+4h pullback стоп 2×ATR цел 3R: 317 тр, 41% погодок, нето +64R (без пров. 79R) | стари 11R | скриени(2×) 47R | пад −50R | LONG -27 SHORT 91
+   BTC +2 · ETH +3 · SOL -2 · BNB +11 · XRP +7 · DOGE +2 · ADA +12 · AVAX +14 · LINK +2 · LTC +8 · ENA +6
+4h squeeze стоп 2×ATR цел 2R: 401 тр, 30% погодок, нето -71R (без пров. -45R) | стари -31R | скриени(2×) -48R | пад −93R | LONG -73 SHORT 3
+   BTC -9 · ETH -2 · SOL -6 · BNB -19 · XRP +5 · DOGE -9 · ADA -11 · AVAX -14 · LINK +4 · LTC -9 · ENA -1
+4h squeeze стоп 2×ATR цел 3R: 386 тр, 24% погодок, нето -89R (без пров. -65R) | стари -58R | скриени(2×) -40R | пад −119R | LONG -83 SHORT -6
+   BTC -10 · ETH -8 · SOL +1 · BNB -16 · XRP +3 · DOGE -18 · ADA -15 · AVAX -12 · LINK +3 · LTC -18 · ENA -2
+1h donchian стоп 2×ATR цел 2R: 1056 тр, 36% погодок, нето -60R (без пров. 65R) | стари -30R | скриени(2×) -63R | пад −135R | LONG -33 SHORT -28
+   BTC -7 · ETH -22 · SOL +1 · BNB -31 · XRP +5 · DOGE -17 · ADA +14 · AVAX -6 · LINK -0 · LTC -2 · ENA +5
+1h donchian стоп 2×ATR цел 3R: 908 тр, 31% погодок, нето +44R (без пров. 153R) | стари 54R | скриени(2×) -39R | пад −100R | LONG 6 SHORT 37
+   BTC -23 · ETH -4 · SOL +2 · BNB -17 · XRP +23 · DOGE -5 · ADA +27 · AVAX -11 · LINK +12 · LTC +26 · ENA +15
+1h meanrev стоп 2×ATR цел 2R: 66 тр, 45% погодок, нето +13R (без пров. 21R) | стари 10R | скриени(2×) 2R | пад −9R | LONG 12 SHORT 1
+   BTC -4 · ETH +1 · SOL +2 · BNB +5 · XRP +4 · DOGE -0 · ADA -0 · AVAX +5 · LINK +2 · LTC -2 · ENA -0
+1h meanrev стоп 2×ATR цел 3R: 66 тр, 39% погодок, нето +14R (без пров. 22R) | стари 5R | скриени(2×) 8R | пад −15R | LONG 10 SHORT 4
+   BTC -4 · ETH -1 · SOL +4 · BNB +5 · XRP +2 · DOGE +1 · ADA +0 · AVAX +6 · LINK +3 · LTC -1 · ENA -2
+1h pullback стоп 2×ATR цел 2R: 564 тр, 35% погодок, нето -48R (без пров. 16R) | стари -92R | скриени(2×) 28R | пад −147R | LONG -64 SHORT 16
+   BTC -15 · ETH -12 · SOL -10 · BNB -9 · XRP -8 · DOGE -8 · ADA +16 · AVAX -11 · LINK +6 · LTC -8 · ENA +12
+1h pullback стоп 2×ATR цел 3R: 526 тр, 30% погодок, нето -19R (без пров. 41R) | стари -70R | скриени(2×) 37R | пад −141R | LONG -68 SHORT 49
+   BTC -18 · ETH -13 · SOL -3 · BNB -11 · XRP -4 · DOGE -11 · ADA +26 · AVAX -5 · LINK +13 · LTC +1 · ENA +5
+1h squeeze стоп 2×ATR цел 2R: 555 тр, 31% погодок, нето -124R (без пров. -45R) | стари -61R | скриени(2×) -84R | пад −128R | LONG -54 SHORT -70
+   BTC -9 · ETH -6 · SOL -19 · BNB -20 · XRP -11 · DOGE -29 · ADA -9 · AVAX -14 · LINK +1 · LTC -17 · ENA +8
+1h squeeze стоп 2×ATR цел 3R: 507 тр, 24% погодок, нето -144R (без пров. -72R) | стари -79R | скриени(2×) -85R | пад −150R | LONG -68 SHORT -76
+   BTC -24 · ETH -5 · SOL -19 · BNB -16 · XRP -15 · DOGE -26 · ADA -10 · AVAX -13 · LINK -5 · LTC -12 · ENA -1

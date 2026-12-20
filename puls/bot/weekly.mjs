@@ -18,10 +18,10 @@ function block(name, S, note = '') {
   if (!H.length) return `${name}\n• нема затворени сигнали, отворени: ${(S.open || []).length}${note}`;
   return `${name}\n• затворени ${H.length}: ${w.length} цел, ${l.length} стоп${e ? `, ${e} истечени` : ''} (${Math.round(w.length / H.length * 100)}% погодок)\n• вкупно ${sign(H.reduce((s, h) => s + R(h), 0))}R · просечна добивка ${sign(avg(w))}R, просечен губиток ${sign(avg(l))}R\n• најголем пад во неделата: −${dd.toFixed(1).replace('.', ',')}R · отворени сега: ${(S.open || []).length}${note}`;
 }
-const P = read('./state.json'), M = read('./milos-state.json'), A = read('./ai-state.json');
+const P = read('./state.json'), M = read('./milos-state.json'), A = read('./ai-state.json'), B = read('./breakout-state.json');
 const pauseNote = P.pauseUntil && P.pauseUntil > now.getTime() ? '\n• ⏸ пауза на нови сигнали до ' + new Date(P.pauseUntil).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '';
 const text = [`📅 Пулс · неделен преглед (последни 7 дена, R со провизии каде што се води)`, '',
-  block('📈 ПУЛС (тренд)', P, pauseNote), '', block('🔵 МИЛОШ (експеримент)', M), '', block('🤖 AI анализа (експеримент)', A), '',
+  block('📈 ПУЛС (тренд)', P, pauseNote), '', block('🔵 МИЛОШ (експеримент)', M), '', block('🟣 ПРОБИВ · акции (експеримент)', B), '', block('🤖 AI анализа (експеримент)', A), '',
   '🧭 Правило: не менуваме правила додека не поминат 3–4 недели. Секоја промена се запишува во дневникот на верзии.',
   'https://darionmitoski20-del.github.io/puls/#versions', 'Едукативна анализа, не финансиски совет.'].join('\n');
 const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {method: 'POST', headers: {'Content-Type': 'application/json'},

@@ -1,0 +1,48 @@
+1d donchian стоп 2×ATR цел 2R: 94 тр, 43% погодок, нето +12R (без пров. 17R) | стари 24R | скриени(2×) -13R | пад −12R | LONG 20 SHORT -8
+   AAPL +2 · NVDA +5 · TSLA +1 · MSFT -3 · SPY +7
+1d donchian стоп 2×ATR цел 3R: 85 тр, 42% погодок, нето +25R (без пров. 29R) | стари 32R | скриени(2×) -7R | пад −8R | LONG 29 SHORT -4
+   AAPL +4 · NVDA +9 · TSLA +2 · MSFT -0 · SPY +10
+1d meanrev стоп 2×ATR цел 2R: 6 тр, 50% погодок, нето +3R (без пров. 3R) | стари 5R | скриени(2×) -2R | пад −3R | LONG 4 SHORT -1
+   AAPL +3 · NVDA +0 · TSLA -1 · MSFT +1 · SPY +0
+1d meanrev стоп 2×ATR цел 3R: 6 тр, 33% погодок, нето +0R (без пров. 1R) | стари 3R | скриени(2×) -2R | пад −3R | LONG 2 SHORT -1
+   AAPL +0 · NVDA +0 · TSLA -1 · MSFT +1 · SPY +0
+1d pullback стоп 2×ATR цел 2R: 31 тр, 29% погодок, нето -8R (без пров. -6R) | стари -6R | скриени(2×) -3R | пад −13R | LONG -9 SHORT 1
+   AAPL -3 · NVDA -4 · TSLA -0 · MSFT +4 · SPY -5
+1d pullback стоп 2×ATR цел 3R: 30 тр, 30% погодок, нето -6R (без пров. -4R) | стари -5R | скриени(2×) -1R | пад −12R | LONG -6 SHORT 0
+   AAPL -1 · NVDA -4 · TSLA -1 · MSFT +3 · SPY -3
+1d squeeze стоп 2×ATR цел 2R: 63 тр, 37% погодок, нето -4R (без пров. -1R) | стари 14R | скриени(2×) -19R | пад −19R | LONG 7 SHORT -11
+   AAPL -1 · NVDA -1 · TSLA +1 · MSFT +2 · SPY -5
+1d squeeze стоп 2×ATR цел 3R: 63 тр, 35% погодок, нето -1R (без пров. 3R) | стари 17R | скриени(2×) -19R | пад −19R | LONG 10 SHORT -11
+   AAPL +1 · NVDA -1 · TSLA +4 · MSFT -1 · SPY -5
+4h donchian стоп 2×ATR цел 2R: 90 тр, 32% погодок, нето -11R (без пров. -4R) | стари 5R | скриени(2×) -17R | пад −18R | LONG -4 SHORT -6
+   AAPL -0 · NVDA -11 · TSLA -4 · MSFT +6 · SPY -1
+4h donchian стоп 2×ATR цел 3R: 74 тр, 30% погодок, нето +2R (без пров. 7R) | стари 12R | скриени(2×) -11R | пад −17R | LONG 10 SHORT -8
+   AAPL +2 · NVDA -1 · TSLA -6 · MSFT +7 · SPY +0
+4h meanrev стоп 2×ATR цел 2R: 5 тр, 20% погодок, нето -2R (без пров. -2R) | стари -1R | скриени(2×) -1R | пад −3R | LONG -0 SHORT -2
+   AAPL -2 · NVDA -1 · TSLA +0 · MSFT -1 · SPY +2
+4h meanrev стоп 2×ATR цел 3R: 5 тр, 20% погодок, нето -2R (без пров. -2R) | стари -1R | скриени(2×) -1R | пад −3R | LONG 0 SHORT -2
+   AAPL -2 · NVDA -1 · TSLA +0 · MSFT -1 · SPY +2
+4h pullback стоп 2×ATR цел 2R: 34 тр, 41% погодок, нето +4R (без пров. 6R) | стари 10R | скриени(2×) -8R | пад −10R | LONG 2 SHORT 2
+   AAPL -3 · NVDA -2 · TSLA +1 · MSFT +4 · SPY +3
+4h pullback стоп 2×ATR цел 3R: 32 тр, 31% погодок, нето +2R (без пров. 5R) | стари 12R | скриени(2×) -12R | пад −11R | LONG 1 SHORT 1
+   AAPL -3 · NVDA -1 · TSLA +2 · MSFT +6 · SPY -3
+4h squeeze стоп 2×ATR цел 2R: 65 тр, 32% погодок, нето -9R (без пров. -4R) | стари -3R | скриени(2×) -9R | пад −21R | LONG 1 SHORT -11
+   AAPL +3 · NVDA -3 · TSLA -4 · MSFT +5 · SPY -10
+4h squeeze стоп 2×ATR цел 3R: 59 тр, 29% погодок, нето -5R (без пров. 0R) | стари 2R | скриени(2×) -8R | пад −20R | LONG 6 SHORT -11
+   AAPL +2 · NVDA -1 · TSLA -1 · MSFT +4 · SPY -8
+1h donchian стоп 2×ATR цел 2R: 104 тр, 26% погодок, нето -37R (без пров. -23R) | стари -28R | скриени(2×) -14R | пад −38R | LONG -30 SHORT -6
+   AAPL -9 · NVDA -0 · TSLA -19 · MSFT -1 · SPY -8
+1h donchian стоп 2×ATR цел 3R: 92 тр, 21% погодок, нето -30R (без пров. -17R) | стари -24R | скриени(2×) -11R | пад −35R | LONG -27 SHORT -3
+   AAPL -7 · NVDA +7 · TSLA -18 · MSFT -4 · SPY -8
+1h meanrev стоп 2×ATR цел 2R: 12 тр, 25% погодок, нето -5R (без пров. -3R) | стари -2R | скриени(2×) -3R | пад −5R | LONG -1 SHORT -4
+   AAPL -1 · NVDA -3 · TSLA -3 · MSFT +4 · SPY -1
+1h meanrev стоп 2×ATR цел 3R: 12 тр, 17% погодок, нето -6R (без пров. -4R) | стари -3R | скриени(2×) -3R | пад −6R | LONG -2 SHORT -4
+   AAPL -1 · NVDA -3 · TSLA -3 · MSFT +6 · SPY -4
+1h pullback стоп 2×ATR цел 2R: 49 тр, 39% погодок, нето +2R (без пров. 8R) | стари -8R | скриени(2×) 8R | пад −12R | LONG -10 SHORT 12
+   AAPL +0 · NVDA +8 · TSLA -8 · MSFT +4 · SPY -2
+1h pullback стоп 2×ATR цел 3R: 43 тр, 30% погодок, нето +1R (без пров. 7R) | стари -10R | скриени(2×) 9R | пад −14R | LONG -8 SHORT 9
+   AAPL +3 · NVDA +12 · TSLA -8 · MSFT +1 · SPY -7
+1h squeeze стоп 2×ATR цел 2R: 43 тр, 33% погодок, нето -7R (без пров. 0R) | стари -9R | скриени(2×) 0R | пад −11R | LONG -5 SHORT -2
+   AAPL -6 · NVDA -5 · TSLA +2 · MSFT +7 · SPY -5
+1h squeeze стоп 2×ATR цел 3R: 39 тр, 26% погодок, нето -4R (без пров. 3R) | стари -7R | скриени(2×) 2R | пад −11R | LONG -4 SHORT -0
+   AAPL -4 · NVDA -1 · TSLA +1 · MSFT +2 · SPY -2
