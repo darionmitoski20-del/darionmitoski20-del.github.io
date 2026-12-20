@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="mk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мем-бот: проба со виртуелни пари</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#17201b;--mut:#5d6a62;--line:#dde2de;--a:#1f6feb;--b:#8a6d3b;--up:#14804a;--dn:#c0362c;--warn:#fff3d6;--wi:#5c4200}
+@media(prefers-color-scheme:dark){:root{--bg:#111512;--card:#1a201c;--ink:#e8ede9;--mut:#9aa89f;--line:#2c352f;--a:#6ea8ff;--b:#d3ab68;--up:#4cc38a;--dn:#ff8278;--warn:#3a2f12;--wi:#f3dc9f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 16px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}
+p{margin:0 0 10px}.mut{color:var(--mut);font-size:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#msg{background:var(--warn);color:var(--wi);padding:12px 14px;border-radius:8px;margin-top:12px}#msg:empty{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.key{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:7px;vertical-align:middle}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0 0;font-size:14px}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}dt{color:var(--mut)}
+.up{color:var(--up)}.dn{color:var(--dn)}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}th{color:var(--mut);font-weight:500}
+svg{width:100%;height:190px;display:block}a{color:var(--a)}
+</style></head><body><main>
+<h1>Мем-бот: проба со виртуелни пари</h1>
+<p class="mut">Почеток со $120. Ботот работи сам на GitHub, страницата само го покажува. Тој не е поврзан со паричник и не може да потроши вистински пари.</p>
+<div class="row"><button class="main" id="refresh">Освежи</button><button id="csv">Преземи CSV</button></div>
+<div id="status" class="mut" role="status">Се вчитува…</div><div id="msg" role="alert"></div>
+<div class="two" id="sum"></div>
+<div class="card"><h2>Вредност на сметката</h2><div id="chart"></div></div>
+<div class="card"><h2>Последна проверка на токени</h2><div id="funnel" class="mut">Сè уште нема.</div></div>
+<div class="card"><h2>Отворени позиции</h2><div class="scroll" id="open"></div></div>
+<div class="card"><h2>Завршени трејдови</h2><div class="scroll" id="done"></div></div>
+<div class="card"><h2>Правила</h2>
+<p>Ботот купува токен на Solana што паднал барем 8% за еден час, а во последните 5 минути расте меѓу 1,5% и 15% со повеќе купувања отколку продажби.</p>
+<p>Пред тоа токенот мора да има ликвидност над $25.000 и барем 3% од пазарната вредност, промет над $20.000 за еден час, старост над 30 минути и барем 20 продажби за еден час.</p>
+<p>Влегува со 10% од сметката, најмногу 4 позиции. Излегува на −8%, на 8% под врвот откако ќе помине +10%, по 2 часа, или ако ликвидноста падне за 40%. Ако цената ја нема барем 30 минути, се брои како целосна загуба.</p>
+<p>GitHub го пушта ботот на околу 5 минути, понекогаш поретко. Меѓу проверките цената може да падне многу под −8%.</p>
+<p>Секое купување и продавање чини 1,5% плус влијанието на износот врз цената. Овие трошоци се претпоставка.</p>
+<p><b>Случајниот бот</b> купува во истиот момент, со истите излези, но случаен токен што ги поминал истите безбедносни проверки. Ако главниот бот не е подобар од него, правилото за влез не вреди.</p></div>
+</main><script>"use strict";
+const $=id=>document.getElementById(id),START=120,COST=.015,DATA="https://raw.githubusercontent.com/darionmitoski20-del/darionmitoski20-del.github.io/mem-bot-data/state.json";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const usd=n=>(n<0?"−$":"$")+Math.abs(n).toFixed(2),pct=n=>(n>=0?"+":"−")+Math.abs(n*100).toFixed(1)+"%",cls=n=>n>=0?"up":"dn";
+const book=()=>({cash:START,open:[],done:[],eq:[],peak:START,dd:0,cool:{}});
+let S={bot:book(),rnd:book(),funnel:null};
+const now0=()=>S.lastOk||Date.now();
+const cost=(size,liq)=>Math.min(.5,COST+(liq>0?2*size/liq:.5));
+const value=(b)=>b.cash+b.open.reduce((s,p)=>s+p.q*p.last*(1-cost(p.q*p.last,p.liqNow)),0);
+function render(){
+ $("sum").innerHTML=[["bot","Главен бот","--a"],["rnd","Случаен бот","--b"]].map(([k,n,c])=>{const b=S[k],v=value(b),d=b.done,w=d.filter(x=>x.pnl>0).length,tot=d.reduce((s,x)=>s+x.pnl,0),best=d.map(x=>x.pnl).sort((x,y)=>y-x).slice(0,3).reduce((s,x)=>s+Math.max(0,x),0);
+  return `<div class="card"><h2><span class="key" style="background:var(${c})"></span>${n}</h2><div class="big">${usd(v)}</div><div class="${cls(v-START)}">${pct(v/START-1)}</div><dl><dt>Завршени трејдови</dt><dd>${d.length}</dd><dt>Добитни</dt><dd>${d.length?Math.round(w/d.length*100)+"%":"–"}</dd><dt>Најголем пад</dt><dd>${(b.dd*100).toFixed(1)}%</dd><dt>Завршен профит</dt><dd>${usd(tot)}</dd><dt>Без трите најдобри</dt><dd>${d.length>3?usd(tot-best):"–"}</dd></dl></div>`}).join("")+(S.bot.done.length<100?`<p class="mut" style="grid-column:1/-1;margin:0">Под 100 завршени трејдови разликата лесно може да биде среќа.</p>`:"");
+ if(S.funnel)$("funnel").textContent=`Проверени: ${S.funnel[0]} → безбедносни проверки поминаа: ${S.funnel[1]} → сигнал за купување: ${S.funnel[2]} → купени: ${S.funnel[3]}`;
+ chart();const link=x=>x.a.startsWith("DEMO")?esc(x.s):`<a target="_blank" rel="noopener" href="https://dexscreener.com/solana/${encodeURIComponent(x.a)}">${esc(x.s)}</a>`;
+ const O=[["Главен",S.bot],["Случаен",S.rnd]];
+ const o=O.flatMap(([n,b])=>b.open.map(p=>`<tr><td>${n}</td><td>${link(p)}</td><td>${usd(p.size)}</td><td class="${cls(p.last/p.inp-1)}">${pct(p.last/p.inp-1)}</td><td>${Math.round((now0()-p.t0)/6e4)} мин</td></tr>`));
+ $("open").innerHTML=o.length?`<table><tr><th>Бот</th><th>Токен</th><th>Влог</th><th>Цена</th><th>Трае</th></tr>${o.join("")}</table>`:'<span class="mut">Нема. Ботот чека сигнал.</span>';
+ const d=O.flatMap(([n,b])=>b.done.map(x=>[n,x])).sort((x,y)=>y[1].t1-x[1].t1).slice(0,40);
+ $("done").innerHTML=d.length?`<table><tr><th>Бот</th><th>Токен</th><th>Резултат</th><th>Излез поради</th><th>Време</th></tr>${d.map(([n,x])=>`<tr><td>${n}</td><td>${link(x)}</td><td class="${cls(x.pnl)}">${usd(x.pnl)}</td><td>${x.why}</td><td>${new Date(x.t1).toLocaleString("mk-MK",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}</td></tr>`).join("")}</table>`:'<span class="mut">Сè уште нема.</span>'}
+function chart(){const A=S.bot.eq,B=S.rnd.eq;if(A.length<2){$("chart").innerHTML='<span class="mut">Графиконот се појавува по втората проверка.</span>';return}
+ const all=[...A,...B],t0=A[0][0],t1=A.at(-1)[0],lo=Math.min(START,...all.map(x=>x[1]))*.995,hi=Math.max(START,...all.map(x=>x[1]))*1.005,X=t=>(t-t0)/(t1-t0||1)*800,Y=v=>180-(v-lo)/(hi-lo)*170;
+ const L=(E,c)=>`<polyline fill="none" stroke="var(${c})" stroke-width="2" vector-effect="non-scaling-stroke" points="${E.map(e=>X(e[0]).toFixed(1)+","+Y(e[1]).toFixed(1)).join(" ")}"/>`;
+ $("chart").innerHTML=`<div class="mut">${usd(hi)}</div><svg viewBox="0 0 800 190" preserveAspectRatio="none" role="img" aria-label="Вредност на двата бота низ време"><line x1="0" x2="800" y1="${Y(START)}" y2="${Y(START)}" stroke="var(--line)" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>${L(B,"--b")}${L(A,"--a")}</svg><div class="mut">${usd(lo)} · испрекината линија: почетни $120</div>`}
+$("csv").onclick=()=>{const q=s=>{s=String(s);if(/^[=+\-@]/.test(s)&&isNaN(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},r=[["bot","token","address","opened","closed","size_usd","pnl_usd","entry","exit","reason"]];
+ for(const k of["bot","rnd"])for(const x of S[k].done)r.push([k,x.s,x.a,new Date(x.t0).toISOString(),new Date(x.t1).toISOString(),x.size.toFixed(2),x.pnl.toFixed(2),x.inp,x.out,x.why]);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+r.map(x=>x.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="trejdovi.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+
+async function refresh(){try{const r=await fetch(DATA+"?t="+Math.floor(Date.now()/6e4),{cache:"no-store"});
+  if(r.status===404){$("status").textContent="Го чека првото пуштање на GitHub.";return render()}
+  if(!r.ok)throw Error("HTTP "+r.status);S=await r.json();
+  const late=S.lastOk?Math.round((Date.now()-S.lastOk)/6e4):null;
+  $("status").textContent=late===null?"Сè уште нема успешна проверка.":"Последна успешна проверка: пред "+late+" мин.";
+  $("msg").textContent=!S.status?.ok?"Последното пуштање не доби цени од DexScreener ("+(S.status?.error||"?")+"). Ќе проба пак само.":late>60?"Ботот не се јавил повеќе од еден час. Провери го табот Actions на GitHub.":"";
+ }catch(e){$("msg").textContent="Не се вчита состојбата ("+e.message+")."}render()}
+$("refresh").onclick=refresh;refresh();setInterval(refresh,120000);
+</script></body></html>

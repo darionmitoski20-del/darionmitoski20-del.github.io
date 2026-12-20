@@ -1,0 +1,51 @@
+name: Мем-бот (виртуелни пари)
+
+on:
+  schedule:
+    - cron: '3-58/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mem-bot/bot.mjs', '.github/workflows/mem-bot.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mem-bot
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Состојбата е во посебна гранка, за да не се судира со Пулс на main.
+      - name: Земи ја состојбата
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          code=0
+          git ls-remote --exit-code --heads origin mem-bot-data || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch --depth 1 origin mem-bot-data
+            git show FETCH_HEAD:state.json > "$RUNNER_TEMP/data/state.json"
+          elif [ "$code" != 2 ]; then
+            exit "$code"
+          fi
+      - name: Проверки
+        run: node mem-bot/bot.mjs
+        env:
+          STATE_FILE: ${{ runner.temp }}/data/state.json
+          NODE_OPTIONS: --dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=2000
+      - name: Зачувај ја состојбата
+        run: |
+          git config user.name "mem-bot"
+          git config user.email "mem-bot@users.noreply.github.com"
+          blob=$(git hash-object -w "$RUNNER_TEMP/data/state.json")
+          tree=$(printf '100644 blob %s\tstate.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "Мем-бот: состојба [skip ci]")
+          git push --force origin "$commit:refs/heads/mem-bot-data"
