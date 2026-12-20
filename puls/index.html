@@ -40,7 +40,7 @@ header{padding:20px 0 8px}
 <header class="wrap">
   <div class="top">
     <div class="logo">Пулс<b>.</b> <span class="mute" style="font-weight:400;font-size:15px">прототип за крипто сигнали</span></div>
-    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><div id="status" class="mute">Вчитувам цени…</div></div>
+    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><a href="#versions" style="color:inherit;font-size:14px">🧾 Верзии</a><div id="status" class="mute">Вчитувам цени…</div></div>
   </div>
   <div class="bar" id="mkts" role="group" aria-label="Пазар"></div>
   <div class="bar" id="coins" role="group" aria-label="Коина"></div>
@@ -201,6 +201,12 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="aihist"></tbody></table></div>
   <p class="mute" id="aiupd" style="margin-top:12px;font-size:13px"></p>
+</section>
+
+<section class="bt" id="versions">
+  <h2>Дневник на верзии</h2>
+  <p class="mute" style="margin-bottom:12px">Секоја промена на правилата се запишува тука: што, зошто и каков доказ има. Правило: по секоја промена чекаме 3–4 недели пред следната, за да знаеме што направило ефект.</p>
+  <div id="verlist"></div>
 </section>
 
 <section class="bt" id="ledger">
@@ -512,6 +518,11 @@ async function loadAI(){
   }catch(e){$('aistats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
 }
 loadAI();setInterval(loadAI,300000);
+(async function loadVersions(){
+  try{const r=await fetch('changelog.json',{cache:'no-store'});if(!r.ok)throw 0;const L=await r.json();
+    $('verlist').innerHTML=L.map(x=>`<div style="padding:12px 0;border-top:1px solid var(--line,#ffffff1a)"><div class="mute" style="font-size:13px">${esc(x.date)} · ${esc(x.who)}</div><div style="font-weight:600;margin:2px 0 6px">${esc(x.title)}</div><div style="margin-bottom:4px"><b>Што:</b> ${esc(x.what)}</div><div class="mute" style="margin-bottom:4px"><b>Зошто:</b> ${esc(x.why)}</div><div class="mute"><b>Доказ:</b> ${esc(x.evidence)}</div></div>`).join('');
+  }catch(e){$('verlist').innerHTML='<div class="mute">Дневникот се гледа на објавената страница.</div>'}
+})();
 }
 </script>
 </body>

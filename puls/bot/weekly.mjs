@@ -1,0 +1,30 @@
+// Пулс · неделен преглед (секоја недела, околу 8 наутро Њу Џерси): резултат по стратегија за 7 дена.
+import {readFileSync, writeFileSync} from 'node:fs';
+const {TELEGRAM_TOKEN: TOKEN, TELEGRAM_CHAT_ID: CHAT, TEST, FORCE} = process.env;
+if (TEST === 'true' || !TOKEN || !CHAT) process.exit(0);
+const now = new Date(), today = now.toISOString().slice(0, 10);
+const WK = new URL('./weekly-state.json', import.meta.url);
+let W = {}; try { W = JSON.parse(readFileSync(WK, 'utf8')); } catch {}
+if (!FORCE && (now.getUTCDay() !== 0 || now.getUTCHours() !== 13 || W.last === today)) process.exit(0);
+const read = f => { try { return JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')); } catch { return {open: [], history: []}; } };
+const sign = x => (x >= 0 ? '+' : '') + x.toFixed(1).replace('.', ',');
+const from = now.getTime() - 7 * 864e5;
+function block(name, S, note = '') {
+  const H = (S.history || []).filter(h => h.closedAt > from).sort((a, b) => a.closedAt - b.closedAt);
+  const R = h => h.rNet ?? h.r;
+  const w = H.filter(h => h.res === 'win'), l = H.filter(h => h.res === 'loss'), e = H.length - w.length - l.length;
+  let eq = 0, pk = 0, dd = 0; for (const h of H) { eq += R(h); pk = Math.max(pk, eq); dd = Math.max(dd, pk - eq); }
+  const avg = a => a.length ? a.reduce((s, h) => s + R(h), 0) / a.length : 0;
+  if (!H.length) return `${name}\n• нема затворени сигнали, отворени: ${(S.open || []).length}${note}`;
+  return `${name}\n• затворени ${H.length}: ${w.length} цел, ${l.length} стоп${e ? `, ${e} истечени` : ''} (${Math.round(w.length / H.length * 100)}% погодок)\n• вкупно ${sign(H.reduce((s, h) => s + R(h), 0))}R · просечна добивка ${sign(avg(w))}R, просечен губиток ${sign(avg(l))}R\n• најголем пад во неделата: −${dd.toFixed(1).replace('.', ',')}R · отворени сега: ${(S.open || []).length}${note}`;
+}
+const P = read('./state.json'), M = read('./milos-state.json'), A = read('./ai-state.json');
+const pauseNote = P.pauseUntil && P.pauseUntil > now.getTime() ? '\n• ⏸ пауза на нови сигнали до ' + new Date(P.pauseUntil).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '';
+const text = [`📅 Пулс · неделен преглед (последни 7 дена, R со провизии каде што се води)`, '',
+  block('📈 ПУЛС (тренд)', P, pauseNote), '', block('🔵 МИЛОШ (експеримент)', M), '', block('🤖 AI анализа (експеримент)', A), '',
+  '🧭 Правило: не менуваме правила додека не поминат 3–4 недели. Секоја промена се запишува во дневникот на верзии.',
+  'https://darionmitoski20-del.github.io/puls/#versions', 'Едукативна анализа, не финансиски совет.'].join('\n');
+const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify({chat_id: CHAT, text, disable_web_page_preview: true}), signal: AbortSignal.timeout(15000)});
+if (!r.ok) { console.log('Неделен преглед: Telegram ' + r.status); process.exit(0); }
+W.last = today; writeFileSync(WK, JSON.stringify(W) + '\n'); console.log('Неделен преглед е испратен.');

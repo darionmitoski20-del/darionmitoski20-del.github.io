@@ -2,7 +2,8 @@
 // Секои 15 минути (GitHub Actions) ги проверува 11-те коини и 5 акции на 4 рамки
 // и праќа порака само за НОВ сигнал што го поминал тестот на скриени податоци.
 import {readFileSync, writeFileSync} from 'node:fs';
-import {indicators, verdict, IDEAS, sim, stats, judge, SPLIT} from './logic.mjs';
+import {indicators, verdict, IDEAS, sim, stats, judge, SPLIT, FEE} from './logic.mjs';
+import {pauseStep, PAUSE_R, PAUSE_DAYS} from './pause.mjs';
 import {STOCKS, refreshStocks, loadStock} from './stocks.mjs';
 
 const COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC', 'ENA'];
@@ -113,6 +114,7 @@ if (TEST === 'true') {
 
 // се праќа само на 4 ч и 1 ден: на 15 мин и 1 ч стратегијата губи на подолги податоци (тест 15.12.2026)
 const SEND_TFS = ['4h', '1d'], MAX_SAME = 2;
+const VERSION = 'v3 · 20.12.2026 (4ч/1д, макс. 2 во иста насока, пауза по −6R)';   // се запишува на секој сигнал, за статистиката да се дели по верзии
 const MAX_BARS = 48;           // сигнал без исход по 48 свеќи се затвора по тековна цена
 const sign = x => (x >= 0 ? '+' : '') + x.toFixed(1).replace('.', ',');
 const TFNAME = Object.fromEntries(TFS);
@@ -149,7 +151,7 @@ function totals() {
 const totalsLine = () => { const t = totals(); return `📊 Досега: ${t.w} погодоци, ${t.l} стопови${t.e ? `, ${t.e} истечени` : ''} · ${t.wr}% · ${sign(t.sumR)}R`; };
 
 function openSignal(coin, tf, v, t) {
-  state.open.push({key: `${coin}|${tf}`, coin, tf, dir: v.dir, entry: v.lv.entry, stop: v.lv.stop, t1: v.lv.t1, t2: v.lv.t2, t, at: closeTime(coin, tf, t), sent: Date.now(), last: t, bars: 0});
+  state.open.push({key: `${coin}|${tf}`, coin, tf, dir: v.dir, entry: v.lv.entry, stop: v.lv.stop, t1: v.lv.t1, t2: v.lv.t2, t, at: closeTime(coin, tf, t), sent: Date.now(), last: t, bars: 0, ver: VERSION});
 }
 
 // проверува отворени сигнали со новите затворени свеќи
@@ -171,7 +173,8 @@ async function track(coin, tf, k) {
     const r = o.dir * (exit - o.entry) / Math.abs(o.entry - o.stop), pct = o.dir * (exit / o.entry - 1) * 100;
     state.open = state.open.filter(x => x !== o);
     const openedAt = o.at || closeTime(coin, tf, o.t), closedAt = closeTime(coin, tf, at);
-    state.history.push({key, coin, tf, dir: o.dir, entry: o.entry, exit, r: +r.toFixed(2), pct: +pct.toFixed(2), res, opened: o.t, closed: at, openedAt, closedAt});
+    const rNet = r - FEE / (Math.abs(o.entry - o.stop) / o.entry);
+    state.history.push({key, coin, tf, dir: o.dir, entry: o.entry, exit, r: +r.toFixed(2), rNet: +rNet.toFixed(2), ver: o.ver, pct: +pct.toFixed(2), res, opened: o.t, closed: at, openedAt, closedAt});
     state.history = state.history.slice(-300);
     const side = o.dir === 1 ? 'LONG' : 'SHORT', head = `${pair(coin)} · ${TFNAME[tf]} · ${side}`;
     const line = res === 'win' ? `🎯 ${head}\nСтигна целта: $${fmt(exit)} (${sign(pct)}%) · ${sign(r)}R`
@@ -206,6 +209,22 @@ const filtered = (lead, isLeader, H, hm) => (A, i) => { const d = verdict(A, i).
   const j = lead.map.get(A.k[i].t); if (j == null || j < 60) return d; const lt = trendAt(lead.A, j);
   return (d === 1 && lt === -1) || (d === -1 && lt === 1) ? 0 : d; };
 
+// пауза по пад (тест на правилото: текстовите за торговски план 19.12.2026; праг и траење запишани во pause.mjs)
+async function paused() {
+  const st = pauseStep(state, Date.now());
+  if (st.action === 'pause') {
+    state.pauseUntil = st.until; sent++;
+    await send(`${PTAG}\n⏸ Пауза на нови сигнали\nЗатворените сигнали во последните 7 дена се на ${sign(st.sum)}R (граница ${PAUSE_R}R).\nНови сигнали нема ${PAUSE_DAYS} дена, до ${when(st.until, false)}.\nОтворените сигнали продолжуваат да се следат до цел или стоп.\n\nЗошто: по лоша серија, пазарот често е во фаза во која стратегијата не работи. Паузата ја штити сметката.`);
+    return true;
+  }
+  if (st.action === 'resume') {
+    delete state.pauseUntil; state.resumedAt = Date.now(); sent++;
+    await send(`${PTAG}\n▶️ Паузата заврши. Ботот пак праќа нови сигнали.\nБројачот на 7 дена почнува одново од сега.`);
+    return false;
+  }
+  return st.action === 'paused';
+}
+
 for (const [coin, kind] of JOBS) for (const [tf, tfName] of TFS) {
   const k = await getK(coin, kind, tf);
   if (!k || k.length < 300) { console.log(`${coin} ${tf}: нема податоци`); continue; }
@@ -238,8 +257,10 @@ for (const [coin, kind] of JOBS) for (const [tf, tfName] of TFS) {
   // коините се движат заедно: најмногу 2 отворени сигнали во иста насока на иста рамка и пазар
   // (тест: на 4 ч најлошиот пад падна од 176R на 32R)
   const same = state.open.filter(o => o.tf === tf && o.dir === v.dir && STOCKS.includes(o.coin) === (kind === 'stock')).length;
+  const isPaused = v.dir && SEND_TFS.includes(tf) && passed && hs.sum > 0 && v.dir !== prev && !already && same < MAX_SAME ? await paused() : false;
+  if (isPaused) console.log(`${coin} ${tf}: сигнал задржан поради пауза до ${when(state.pauseUntil, false)}`);
   if (v.dir && SEND_TFS.includes(tf) && same >= MAX_SAME) console.log(`${coin} ${tf}: прескокнат, веќе има ${same} отворени во иста насока`);
-  if (v.dir && SEND_TFS.includes(tf) && passed && hs.sum > 0 && v.dir !== prev && !already && same < MAX_SAME) {
+  if (v.dir && SEND_TFS.includes(tf) && passed && hs.sum > 0 && v.dir !== prev && !already && same < MAX_SAME && !isPaused) {
     await send(message(coin, tfName, v, so, hs, closeTime(coin, tf, k[n - 1].t)));
     openSignal(coin, tf, v, k[n - 1].t);
     sent++;
