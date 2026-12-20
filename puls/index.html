@@ -205,7 +205,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 
 <section class="bt" id="breakout">
   <h2>Трет дел: пробив на акции <span class="badge b-mid">Експеримент</span></h2>
-  <p class="mute" style="margin-bottom:12px">Само за акции (AAPL, NVDA, TSLA, MSFT, SPY), само LONG, дневна рамка. Сигнал кога денот затвора над највисокиот врв од последните 20 дена, над 200-дневниот просек и трендот е силен (ADX ≥ 20). Стоп 2×ATR, цел 3× ризикот, најмногу 30 дена. Исходите стигаат во Telegram.</p>
+  <p class="mute" style="margin-bottom:12px">Само за акции (AAPL, NVDA, TSLA, MSFT, SPY), само LONG, дневна рамка. Сигнал кога денот затвора над највисокиот врв од последните 10 дена, над 200-дневниот просек и трендот е силен (ADX ≥ 20). Стоп 2×ATR, цел 3× ризикот, најмногу 30 дена. Исходите стигаат во Telegram.</p>
   <div class="stats" id="bstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Стоп</th><th>Цел</th><th>Од</th></tr></thead><tbody id="bopen"></tbody></table></div>
@@ -214,11 +214,13 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Тест во минатото (5 акции, околу 4 години, со провизии)</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Варијанта</th><th>Трејдови</th><th>Погодок</th><th>Со провизии</th><th>Скриени 30%</th></tr></thead><tbody>
     <tr><td>Пробив, LONG + SHORT</td><td>85</td><td>42%</td><td class="up">+25,0R</td><td class="dn">−7R (2× пров.)</td></tr>
-    <tr><td>Пробив, само LONG (сега)</td><td>56</td><td>48%</td><td class="up">+27,9R</td><td class="up">+2,0R</td></tr>
+    <tr><td>Пробив 10 дена, само LONG (сега)</td><td>69</td><td>52%</td><td class="up">+35,3R</td><td class="up">+7,7R</td></tr>
+    <tr><td>Пробив 20 дена, само LONG (претходно)</td><td>56</td><td>48%</td><td class="up">+27,9R</td><td class="up">+2,0R</td></tr>
+    <tr><td>Пробив 10 дена без ADX (повеќе сигнали)</td><td>100</td><td>46%</td><td class="up">+38,1R</td><td class="dn">−2,9R</td></tr>
     <tr><td>Враќање кон EMA20 во тренд</td><td>30</td><td>30%</td><td class="dn">−6R</td><td class="dn">−1R</td></tr>
     <tr><td>Стисок на волатилност</td><td>63</td><td>35%</td><td class="dn">−1R</td><td class="dn">−19R</td></tr>
   </tbody></table></div>
-  <p class="mute" id="bupd" style="margin-top:12px;font-size:13px">Внимание: само 56 сигнали и акциите растеа во тој период, па доказот е слаб. Скриените 30% се само 17 сигнали.</p>
+  <p class="mute" id="bupd" style="margin-top:12px;font-size:13px">Внимание: само 69 сигнали (околу 2 месечно) и акциите растеа во тој период, па доказот е слаб. Скриените 30% се само 21 сигнал.</p>
 </section>
 
 <section class="bt" id="versions">
@@ -514,7 +516,7 @@ async function loadBreakout(){
     $('bopen').innerHTML=O.length?O.map(o=>`<tr><td><b>${esc(o.coin)}</b> <span class="up">LONG</span></td><td>$${(+o.entry).toFixed(2)}</td><td>$${(+o.stop).toFixed(2)}</td><td>$${(+o.tgt).toFixed(2)}</td><td class="mute">${esc(dt(o.t))}</td></tr>`).join(''):'<tr><td class="mute">Нема отворени сигнали.</td></tr>';
     const R={win:['🎯 Цел','up'],loss:['🛑 Стоп','dn'],expired:['⏰ Истечен','wt']};
     $('bhist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td><b>${esc(h.coin)}</b> LONG</td><td class="${(R[h.res]||R.expired)[1]}">${(R[h.res]||R.expired)[0]}</td><td>${sg(+h.pct)}%</td><td>${sg(+(h.rNet??h.r))}R</td><td class="mute">${esc(dt(h.closedAt))}</td></tr>`).join(''):'<tr><td class="mute">Уште нема затворени сигнали.</td></tr>';
-    if(S.updated)$('bupd').textContent='Ботот последен пат провери: '+dt(S.updated)+'. Само 56 сигнали во тестот и акциите растеа, па доказот е слаб.';
+    if(S.updated)$('bupd').textContent='Ботот последен пат провери: '+dt(S.updated)+'. Само 69 сигнали во тестот и акциите растеа, па доказот е слаб.';
   }catch(e){$('bstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
 }
 loadBreakout();setInterval(loadBreakout,300000);
