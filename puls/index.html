@@ -40,7 +40,7 @@ header{padding:20px 0 8px}
 <header class="wrap">
   <div class="top">
     <div class="logo">Пулс<b>.</b> <span class="mute" style="font-weight:400;font-size:15px">прототип за крипто сигнали</span></div>
-    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><a href="#breakout" style="color:inherit;font-size:14px">🟣 Пробив</a><a href="#orb" style="color:inherit;font-size:14px">🟠 Опсег</a><a href="#ema3" style="color:inherit;font-size:14px">🟤 3 EMA</a><a href="#smc" style="color:inherit;font-size:14px">🧩 4 парчиња</a><a href="#forex" style="color:inherit;font-size:14px">💱 Форекс</a><a href="#versions" style="color:inherit;font-size:14px">🧾 Верзии</a><div id="status" class="mute">Вчитувам цени…</div></div>
+    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><a href="#breakout" style="color:inherit;font-size:14px">🟣 Пробив</a><a href="#orb" style="color:inherit;font-size:14px">🟠 Опсег</a><a href="#ema3" style="color:inherit;font-size:14px">🟤 3 EMA</a><a href="#smc" style="color:inherit;font-size:14px">🧩 4 парчиња</a><a href="#forex" style="color:inherit;font-size:14px">💱 Форекс</a><a href="#sar" style="color:inherit;font-size:14px">🟡 Злато SAR</a><a href="#versions" style="color:inherit;font-size:14px">🧾 Верзии</a><div id="status" class="mute">Вчитувам цени…</div></div>
   </div>
   <div class="bar" id="mkts" role="group" aria-label="Пазар"></div>
   <div class="bar" id="coins" role="group" aria-label="Коина"></div>
@@ -297,6 +297,27 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <p class="mute" style="font-size:13px;margin-top:8px">Пробивот и Пулс-тренд на 4 ч добивката ја носат главно со златото (злато +41R, а без него околу 0), затоа ги нема во ботот.</p>
   <p class="mute" id="fxupd" style="margin-top:12px;font-size:13px">Резултатот е добар на овие 6, но на 7 други пара истото правило беше −26R (скриени 30% околу нула), па доказот е послаб. Сигналите се ретки и има серии на загуби.</p>
 </section>
+
+<section class="bt" id="sar">
+  <h2>Осми дел: злато, Parabolic SAR (4 ч) <span class="badge b-mid">Експеримент</span></h2>
+  <p class="mute" style="margin-bottom:12px">Правило од рилс: кога цената ќе пробие над точките на Parabolic SAR, LONG; кога ќе пробие под нив, SHORT. Стопот се точките и тие ја следат цената секои 4 ч. Цел 3× почетниот ризик, но повеќето трејдови ги затвораат точките пред целта. Само злато (XAU/USD), 4 ч, ризик 1% по трејд.</p>
+  <div class="stats" id="sarstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворен сигнал</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Стоп сега (SAR)</th><th>Цел</th><th>Време</th></tr></thead><tbody id="saropen"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="sarhist"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Тест во минатото (со провизии)</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Варијанта</th><th>Трејдови</th><th>Со провизии</th><th>Скриени 30%</th></tr></thead><tbody>
+    <tr><td>Злато 4 ч, 2,7 години (сега)</td><td>386</td><td class="up">+62,0R</td><td class="up">+16,4R</td></tr>
+    <tr><td>Злато дневен, 19 години</td><td>422</td><td class="up">+68,0R</td><td class="up">+40,2R</td></tr>
+    <tr><td>Злато 4 ч, последни 4 месеци</td><td>64</td><td class="dn">−3,5R</td><td>—</td></tr>
+    <tr><td>5 главни валутни пара, 4 ч</td><td>2165</td><td class="dn">−196,4R</td><td class="dn">−66,2R</td></tr>
+    <tr><td>7 други валутни пара, 4 ч</td><td>3117</td><td class="dn">−483,3R</td><td class="dn">−183,1R</td></tr>
+  </tbody></table></div>
+  <p class="mute" style="font-size:13px;margin-top:8px">Злато 4 ч: 42% во плус, просечна добивка 1,31R, просечна загуба −0,68R, најголем пад −10,6R, најдолга серија 17 загуби. LONG +57R, SHORT +5R: добивката ја носи растот на златото.</p>
+  <p class="mute" id="sarupd" style="margin-top:12px;font-size:13px">Работи само на злато. На валути истото правило е силно во минус.</p>
+</section>
+
 
 <section class="bt" id="versions">
   <h2>Дневник на верзии</h2>
@@ -651,6 +672,20 @@ async function loadFx(){
   }catch(e){$('fxstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
 }
 loadFx();setInterval(loadFx,300000);
+async function loadSar(){
+  const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
+  const sg=x=>(x>=0?'+':'')+x.toFixed(1),p=x=>(+x).toFixed(2);
+  try{
+    const r=await fetch('bot/sar-state.json',{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();
+    const H=S.history||[],O=S.open||[],w=H.filter(x=>x.res==='win').length,l=H.length-w,sum=H.reduce((a,x)=>a+(x.rNet??x.r),0);
+    $('sarstats').innerHTML=[[H.length?Math.round(w/H.length*100)+'%':'—','во плус'],[sg(sum)+'R','вкупно, со провизии'],[`${w} / ${l}`,'плус / минус'],[O.length,'отворени сега']].map(([a,b])=>`<div><div class="big">${esc(a)}</div><div>${b}</div></div>`).join('');
+    $('saropen').innerHTML=O.length?O.map(o=>`<tr><td><b>${esc(o.coin)}</b> <span class="${o.dir===1?'up':'dn'}">${o.dir===1?'LONG':'SHORT'}</span></td><td>${p(o.entry)}</td><td>${p(o.stop)}</td><td>${p(o.tgt)}</td><td class="mute">${esc(dt(o.at))}</td></tr>`).join(''):'<tr><td class="mute">Нема отворен сигнал.</td></tr>';
+    const lab=h=>h.how==='tgt'?['🎯 Цел','up']:h.res==='win'?['✅ Точки, плус','up']:['🛑 Точки, минус','dn'];
+    $('sarhist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td><b>${esc(h.coin)}</b> ${h.dir===1?'LONG':'SHORT'}</td><td class="${lab(h)[1]}">${lab(h)[0]}</td><td>${sg(+h.pct)}%</td><td>${sg(+(h.rNet??h.r))}R</td><td class="mute">${esc(dt(h.closedAt))}</td></tr>`).join(''):'<tr><td class="mute">Уште нема затворени сигнали.</td></tr>';
+    if(S.updated)$('sarupd').textContent='Ботот последен пат провери: '+dt(S.updated)+'. Работи само на злато, на валути истото правило е силно во минус.';
+  }catch(e){$('sarstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
+}
+loadSar();setInterval(loadSar,300000);
 async function loadMilos(){
   const TFN={'15m':'15 мин','1h':'1 ч'},side=d=>d===1?'LONG':'SHORT',dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`};
   const sg=x=>(x>=0?'+':'')+x.toFixed(1);
