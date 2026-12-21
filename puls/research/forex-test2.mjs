@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { indicators } from '../bot/logic.mjs';
 import { swings, detect, WAIT, HOLD } from '../bot/smc-logic.mjs';
 const D = new URL('./data/forex/', import.meta.url).pathname, SY = (process.env.SY||'EURUSD,GBPUSD,USDJPY,AUDUSD,USDCAD,XAUUSD').split(',');
-const feeOf = s => s === 'XAUUSD' ? 0.0004 : ['EURJPY','GBPJPY','AUDJPY','EURCHF','EURGBP'].includes(s) ? 0.0003 : 0.0002;
+const feeOf = s => s === 'XAUUSD' ? 0.0004 : ['EURJPY','GBPJPY','AUDJPY','EURCHF','EURGBP','EURAUD','GBPCHF','CADJPY'].includes(s) ? 0.0003 : 0.0002;
 const load = (s, tf) => JSON.parse(readFileSync(`${D}${s}_${tf}.json`, 'utf8')).map(r => ({ t: r[0], o: r[1], h: r[2], l: r[3], c: r[4] }));
 const ema = (a, n) => { const k = 2 / (n + 1), o = [a[0]]; for (let i = 1; i < a.length; i++) o.push(a[i] * k + o[i - 1] * (1 - k)); return o; };
 const hiN = (k, i, n) => { let m = -1e18; for (let j = i - n; j < i; j++) m = Math.max(m, k[j].h); return m; }, loN = (k, i, n) => { let m = 1e18; for (let j = i - n; j < i; j++) m = Math.min(m, k[j].l); return m; };
@@ -29,5 +29,5 @@ function report(label, all, per) { if (!all.length) return console.log(`${label}
   let eq = 0, pk = 0, dd = 0; for (const x of all) { eq += x.net; pk = Math.max(pk, eq); dd = Math.max(dd, pk - eq); }
   console.log(`${label}: ${all.length} тр, ${Math.round(all.filter(x => x.net > 0).length / all.length * 100)}% погодок, нето ${f(all, 'net').toFixed(1)}R (без пров. ${f(all, 'g').toFixed(1)}) | скриени 1× ${f(B, 'net').toFixed(1)}R 2× ${f(B, 'net2').toFixed(1)}R (${B.length}) | пад −${dd.toFixed(1)}R | LONG ${f(all.filter(x => x.d === 1), 'net').toFixed(1)} SHORT ${f(all.filter(x => x.d === -1), 'net').toFixed(1)}${per ? '\n    ' + per : ''}`); }
 for (const tf of (process.env.TF||'4h,1d').split(',')) {
-  for (const [name, fn] of Object.entries(SIG)) { let all = [], per = []; for (const s of SY) { const k = load(s, tf), A = indicators(k), T = simple(k, A, fn(k, A), feeOf(s), 3, tf === '4h' ? 60 : 30); all = all.concat(T); per.push(`${s} ${T.reduce((a, x) => a + x.net, 0).toFixed(0)}`); } report(`${tf} ${name}`, all, per.join(' · ')); }
+  for (const [name, fn] of Object.entries(SIG)) { let all = [], per = []; for (const s of SY) { const k = load(s, tf), A = indicators(k), T = simple(k, A, fn(k, A), feeOf(s), 3, tf === '1d' ? 30 : tf === '4h' ? 60 : 96); all = all.concat(T); per.push(`${s} ${T.reduce((a, x) => a + x.net, 0).toFixed(0)}`); } report(`${tf} ${name}`, all, per.join(' · ')); }
   let all = [], per = []; for (const s of SY) { const k = load(s, tf), A = indicators(k), T = smc(k, A, feeOf(s)); all = all.concat(T); per.push(`${s} ${T.reduce((a, x) => a + x.net, 0).toFixed(0)}`); } report(`${tf} 4 парчиња (sweep+BOS+FVG+Фиб 0,618)`, all, per.join(' · ')); }

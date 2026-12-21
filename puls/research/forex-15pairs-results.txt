@@ -1,0 +1,44 @@
+##### 15m
+15m Пробив 20 (над/под EMA200, ADX≥20): 1080 тр, 26% погодок, нето -352.3R (без пров. -73.4) | скриени 1× -121.4R 2× -202.9R (324) | пад −355.7R | LONG -162.0 SHORT -190.3
+    EURUSD -10 · GBPUSD -7 · USDJPY -28 · AUDUSD -1 · USDCAD -32 · USDCHF -40 · NZDUSD -4 · EURJPY -14 · GBPJPY -19 · EURGBP -29 · EURCHF -22 · AUDJPY -24 · EURAUD -27 · GBPCHF -54 · CADJPY -42
+15m Пробив 10 (над/под EMA200, ADX≥20): 1235 тр, 26% погодок, нето -440.2R (без пров. -114.2) | скриени 1× -140.7R 2× -235.8R (371) | пад −440.9R | LONG -208.1 SHORT -232.1
+    EURUSD -10 · GBPUSD -14 · USDJPY -30 · AUDUSD -12 · USDCAD -36 · USDCHF -41 · NZDUSD -25 · EURJPY 3 · GBPJPY -29 · EURGBP -63 · EURCHF -22 · AUDJPY -22 · EURAUD -19 · GBPCHF -62 · CADJPY -58
+15m 3 EMA (9/21/55): 1183 тр, 24% погодок, нето -518.3R (без пров. -183.7) | скриени 1× -204.8R 2× -298.1R (355) | пад −518.3R | LONG -286.9 SHORT -231.4
+    EURUSD -19 · GBPUSD -26 · USDJPY -51 · AUDUSD -31 · USDCAD -43 · USDCHF -28 · NZDUSD -41 · EURJPY -6 · GBPJPY -38 · EURGBP -43 · EURCHF -10 · AUDJPY -53 · EURAUD -28 · GBPCHF -46 · CADJPY -55
+15m Пулс-тренд (EMA200 + MACD + ADX≥20, RSI): 787 тр, 19% погодок, нето -465.6R (без пров. -234.6) | скриени 1× -135.8R 2× -197.2R (237) | пад −466.8R | LONG -184.2 SHORT -281.5
+    EURUSD -18 · GBPUSD -19 · USDJPY -45 · AUDUSD -44 · USDCAD -32 · USDCHF -24 · NZDUSD -39 · EURJPY -23 · GBPJPY -40 · EURGBP -33 · EURCHF -14 · AUDJPY -31 · EURAUD -33 · GBPCHF -29 · CADJPY -43
+15m 4 парчиња (sweep+BOS+FVG+Фиб 0,618): 355 тр, 37% погодок, нето -119.4R (без пров. 37.5) | скриени 1× -12.4R 2× -58.2R (107) | пад −119.4R | LONG -75.3 SHORT -44.0
+    EURUSD -6 · GBPUSD -13 · USDJPY 1 · AUDUSD -12 · USDCAD -19 · USDCHF -13 · NZDUSD -5 · EURJPY -6 · GBPJPY -20 · EURGBP -3 · EURCHF -4 · AUDJPY -7 · EURAUD -6 · GBPCHF 1 · CADJPY -7
+##### 1h
+1h Пробив 20 (над/под EMA200, ADX≥20): 1167 тр, 25% погодок, нето -290.0R (без пров. -134.1) | скриени 1× -56.2R 2× -97.9R (353) | пад −305.7R | LONG -182.1 SHORT -107.8
+    EURUSD -40 · GBPUSD 3 · USDJPY -47 · AUDUSD -1 · USDCAD 7 · USDCHF -10 · NZDUSD -5 · EURJPY -28 · GBPJPY -34 · EURGBP -37 · EURCHF -29 · AUDJPY -2 · EURAUD -24 · GBPCHF -27 · CADJPY -17
+1h Пробив 10 (над/под EMA200, ADX≥20): 1324 тр, 26% погодок, нето -275.4R (без пров. -99.5) | скриени 1× -26.1R 2× -73.8R (400) | пад −305.9R | LONG -170.4 SHORT -105.0
+    EURUSD -31 · GBPUSD 7 · USDJPY -45 · AUDUSD -3 · USDCAD 7 · USDCHF 0 · NZDUSD -8 · EURJPY -35 · GBPJPY -42 · EURGBP -26 · EURCHF -24 · AUDJPY -0 · EURAUD -21 · GBPCHF -31 · CADJPY -23
+1h 3 EMA (9/21/55): 1205 тр, 27% погодок, нето -299.8R (без пров. -130.0) | скриени 1× -76.9R 2× -120.5R (362) | пад −328.7R | LONG -162.2 SHORT -137.6
+    EURUSD -4 · GBPUSD -9 · USDJPY -60 · AUDUSD 14 · USDCAD -8 · USDCHF 3 · NZDUSD -22 · EURJPY -18 · GBPJPY -18 · EURGBP -27 · EURCHF -27 · AUDJPY -15 · EURAUD -27 · GBPCHF -50 · CADJPY -31
+1h Пулс-тренд (EMA200 + MACD + ADX≥20, RSI): 752 тр, 26% погодок, нето -205.9R (без пров. -104.6) | скриени 1× -40.5R 2× -66.7R (226) | пад −226.1R | LONG -138.7 SHORT -67.3
+    EURUSD -14 · GBPUSD 10 · USDJPY -26 · AUDUSD -3 · USDCAD -0 · USDCHF -1 · NZDUSD -19 · EURJPY -19 · GBPJPY -26 · EURGBP -22 · EURCHF -17 · AUDJPY -10 · EURAUD -26 · GBPCHF -16 · CADJPY -18
+1h 4 парчиња (sweep+BOS+FVG+Фиб 0,618): 295 тр, 36% погодок, нето -46.2R (без пров. 20.1) | скриени 1× -11.1R 2× -29.3R (89) | пад −60.4R | LONG -32.3 SHORT -13.9
+    EURUSD 1 · GBPUSD -6 · USDJPY -4 · AUDUSD 1 · USDCAD -10 · USDCHF -0 · NZDUSD -6 · EURJPY 9 · GBPJPY -0 · EURGBP -3 · EURCHF 7 · AUDJPY -7 · EURAUD -7 · GBPCHF -17 · CADJPY -4
+##### 4h
+4h Пробив 20 (над/под EMA200, ADX≥20): 1355 тр, 29% погодок, нето -109.3R (без пров. -36.9) | скриени 1× -44.9R 2× -71.8R (407) | пад −237.7R | LONG -99.4 SHORT -9.9
+    EURUSD 20 · GBPUSD 1 · USDJPY -20 · AUDUSD -2 · USDCAD 9 · USDCHF -8 · NZDUSD -7 · EURJPY -15 · GBPJPY -2 · EURGBP -20 · EURCHF -34 · AUDJPY -1 · EURAUD -9 · GBPCHF -9 · CADJPY -13
+4h Пробив 10 (над/под EMA200, ADX≥20): 1522 тр, 29% погодок, нето -125.0R (без пров. -43.5) | скриени 1× -47.2R 2× -77.5R (457) | пад −227.2R | LONG -115.3 SHORT -9.7
+    EURUSD 24 · GBPUSD -5 · USDJPY -16 · AUDUSD 0 · USDCAD 4 · USDCHF -11 · NZDUSD -4 · EURJPY -19 · GBPJPY -1 · EURGBP -30 · EURCHF -30 · AUDJPY 3 · EURAUD -6 · GBPCHF -16 · CADJPY -17
+4h 3 EMA (9/21/55): 1262 тр, 29% погодок, нето -110.7R (без пров. -42.0) | скриени 1× -60.1R 2× -85.7R (379) | пад −162.7R | LONG -57.7 SHORT -53.1
+    EURUSD -5 · GBPUSD 11 · USDJPY 15 · AUDUSD -6 · USDCAD -13 · USDCHF 0 · NZDUSD -11 · EURJPY -27 · GBPJPY -10 · EURGBP -4 · EURCHF 2 · AUDJPY -27 · EURAUD -1 · GBPCHF -22 · CADJPY -14
+4h Пулс-тренд (EMA200 + MACD + ADX≥20, RSI): 748 тр, 27% погодок, нето -95.5R (без пров. -53.9) | скриени 1× -4.1R 2× -19.5R (225) | пад −159.6R | LONG -68.9 SHORT -26.6
+    EURUSD 10 · GBPUSD -17 · USDJPY -1 · AUDUSD -8 · USDCAD 12 · USDCHF -29 · NZDUSD -7 · EURJPY -13 · GBPJPY -11 · EURGBP -17 · EURCHF -1 · AUDJPY 6 · EURAUD -0 · GBPCHF -16 · CADJPY -4
+4h 4 парчиња (sweep+BOS+FVG+Фиб 0,618): 328 тр, 38% погодок, нето 15.3R (без пров. 39.5) | скриени 1× -13.6R 2× -22.4R (99) | пад −28.2R | LONG 22.2 SHORT -6.9
+    EURUSD -0 · GBPUSD -9 · USDJPY 2 · AUDUSD 7 · USDCAD -14 · USDCHF -1 · NZDUSD -8 · EURJPY 3 · GBPJPY 1 · EURGBP 1 · EURCHF 7 · AUDJPY 7 · EURAUD 11 · GBPCHF 6 · CADJPY 3
+##### 1d
+1d Пробив 20 (над/под EMA200, ADX≥20): 1401 тр, 36% погодок, нето -60.1R (без пров. -37.4) | скриени 1× -36.2R 2× -44.4R (421) | пад −112.8R | LONG -14.2 SHORT -45.9
+    EURUSD 19 · GBPUSD -13 · USDJPY 8 · AUDUSD 7 · USDCAD 0 · USDCHF 10 · NZDUSD 1 · EURJPY -25 · GBPJPY -5 · EURGBP -17 · EURCHF -5 · AUDJPY -15 · EURAUD -7 · GBPCHF -10 · CADJPY -9
+1d Пробив 10 (над/под EMA200, ADX≥20): 1598 тр, 35% погодок, нето -91.4R (без пров. -65.7) | скриени 1× -15.5R 2× -25.0R (480) | пад −117.8R | LONG -5.3 SHORT -86.1
+    EURUSD 21 · GBPUSD -19 · USDJPY 5 · AUDUSD 4 · USDCAD -1 · USDCHF 1 · NZDUSD 3 · EURJPY -29 · GBPJPY -8 · EURGBP -21 · EURCHF -5 · AUDJPY -20 · EURAUD -8 · GBPCHF -13 · CADJPY -3
+1d 3 EMA (9/21/55): 1471 тр, 39% погодок, нето -22.0R (без пров. 2.1) | скриени 1× 33.6R 2× 24.7R (443) | пад −68.2R | LONG -20.7 SHORT -1.3
+    EURUSD 23 · GBPUSD 11 · USDJPY 4 · AUDUSD 9 · USDCAD 1 · USDCHF -13 · NZDUSD 18 · EURJPY -5 · GBPJPY -2 · EURGBP -31 · EURCHF -8 · AUDJPY 15 · EURAUD 8 · GBPCHF -16 · CADJPY -36
+1d Пулс-тренд (EMA200 + MACD + ADX≥20, RSI): 678 тр, 37% погодок, нето -22.3R (без пров. -11.4) | скриени 1× -1.2R 2× -5.2R (204) | пад −59.7R | LONG -19.0 SHORT -3.3
+    EURUSD 8 · GBPUSD 1 · USDJPY 8 · AUDUSD 5 · USDCAD -4 · USDCHF 7 · NZDUSD -10 · EURJPY -4 · GBPJPY -9 · EURGBP -4 · EURCHF -6 · AUDJPY -8 · EURAUD 1 · GBPCHF -4 · CADJPY -4
+1d 4 парчиња (sweep+BOS+FVG+Фиб 0,618): 303 тр, 37% погодок, нето 20.8R (без пров. 28.0) | скриени 1× -14.8R 2× -17.5R (91) | пад −22.3R | LONG -7.3 SHORT 28.0
+    EURUSD 14 · GBPUSD -5 · USDJPY 6 · AUDUSD -16 · USDCAD 2 · USDCHF 3 · NZDUSD 3 · EURJPY 4 · GBPJPY 7 · EURGBP -1 · EURCHF 0 · AUDJPY 0 · EURAUD 0 · GBPCHF 4 · CADJPY -1
