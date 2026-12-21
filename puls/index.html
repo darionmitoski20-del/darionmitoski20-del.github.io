@@ -40,7 +40,7 @@ header{padding:20px 0 8px}
 <header class="wrap">
   <div class="top">
     <div class="logo">Пулс<b>.</b> <span class="mute" style="font-weight:400;font-size:15px">прототип за крипто сигнали</span></div>
-    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><a href="#breakout" style="color:inherit;font-size:14px">🟣 Пробив</a><a href="#orb" style="color:inherit;font-size:14px">🟠 Опсег</a><a href="#ema3" style="color:inherit;font-size:14px">🟤 3 EMA</a><a href="#versions" style="color:inherit;font-size:14px">🧾 Верзии</a><div id="status" class="mute">Вчитувам цени…</div></div>
+    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><a href="#breakout" style="color:inherit;font-size:14px">🟣 Пробив</a><a href="#orb" style="color:inherit;font-size:14px">🟠 Опсег</a><a href="#ema3" style="color:inherit;font-size:14px">🟤 3 EMA</a><a href="#smc" style="color:inherit;font-size:14px">🧩 4 парчиња</a><a href="#versions" style="color:inherit;font-size:14px">🧾 Верзии</a><div id="status" class="mute">Вчитувам цени…</div></div>
   </div>
   <div class="bar" id="mkts" role="group" aria-label="Пазар"></div>
   <div class="bar" id="coins" role="group" aria-label="Коина"></div>
@@ -257,6 +257,25 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     <tr><td>Supertrend</td><td>533</td><td class="dn">−41,5R</td><td class="dn">−30,7R</td></tr>
   </tbody></table></div>
   <p class="mute" id="e3upd" style="margin-top:12px;font-size:13px">Слаб експеримент: добивката доаѓа од SHORT во пазар што падна, а најголемиот пад е −74R.</p>
+</section>
+
+<section class="bt" id="smc">
+  <h2>Шести дел: „4 парчиња“ (крипто, 4 ч) <span class="badge b-mid">Експеримент</span></h2>
+  <p class="mute" style="margin-bottom:12px">Правило од рилс: 1) цената собори претходно дно/врв со фитил и затвора назад (sweep), 2) затвора над/под претходната структура (BOS), 3) остава празнина (FVG), 4) чекаме враќање до Фибоначи 0,618. Лимит налог, стоп зад фитилот, цел 2× ризикот. 11 коини, 4 ч, LONG и SHORT.</p>
+  <div class="stats" id="qstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Стоп</th><th>Цел</th><th>Време</th></tr></thead><tbody id="qopen"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="qhist"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Тест во минатото (11 коини, 500 дена, со провизии)</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Варијанта</th><th>Трејдови</th><th>Со провизии</th><th>Скриени 30%</th></tr></thead><tbody>
+    <tr><td>4 ч, сите 4 парчиња, цел 2R (сега)</td><td>128</td><td class="up">+40,4R</td><td class="up">+33,4R</td></tr>
+    <tr><td>4 ч, без FVG</td><td>155</td><td class="up">+31,7R</td><td class="up">+30,7R</td></tr>
+    <tr><td>4 ч, цел врв на импулс</td><td>128</td><td class="up">+27,9R</td><td class="up">+22,2R</td></tr>
+    <tr><td>1 ч, сите 4 парчиња</td><td>206</td><td class="dn">−14,8R</td><td class="up">+0,6R</td></tr>
+    <tr><td>Акции 4 ч</td><td>20</td><td class="dn">−3,7R</td><td class="dn">−0,8R</td></tr>
+  </tbody></table></div>
+  <p class="mute" id="qupd" style="margin-top:12px;font-size:13px">Најдобар резултат досега, но SHORT носи повеќе (+32R) од LONG (+8R), а тестот претпоставува дека лимит налогот секогаш се исполнува.</p>
 </section>
 
 <section class="bt" id="versions">
@@ -584,6 +603,20 @@ async function loadEma3(){
   }catch(e){$('e3stats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
 }
 loadEma3();setInterval(loadEma3,300000);
+async function loadSmc(){
+  const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
+  const sg=x=>(x>=0?'+':'')+x.toFixed(1);
+  try{
+    const r=await fetch('bot/smc-state.json',{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();
+    const H=S.history||[],O=S.open||[],w=H.filter(x=>x.res==='win').length,l=H.filter(x=>x.res==='loss').length,sum=H.reduce((a,x)=>a+(x.rNet??x.r),0);
+    $('qstats').innerHTML=[[H.length?Math.round(w/H.length*100)+'%':'—','погодоци'],[sg(sum)+'R','вкупно, со провизии'],[`${w} / ${l}`,'погодоци / стопови'],[O.length+' + '+(S.pending||[]).length,'отворени + налози на чекање']].map(([a,b])=>`<div><div class="big">${esc(a)}</div><div>${b}</div></div>`).join('');
+    $('qopen').innerHTML=O.length?O.map(o=>`<tr><td><b>${esc(o.coin)}</b> <span class="${o.dir===1?'up':'dn'}">${o.dir===1?'LONG':'SHORT'}</span></td><td>$${(+o.entry).toFixed(2)}</td><td>$${(+o.stop).toFixed(2)}</td><td>$${(+o.tgt).toFixed(2)}</td><td class="mute">${esc(dt(o.at))}</td></tr>`).join(''):'<tr><td class="mute">Нема отворени сигнали.</td></tr>';
+    const R={win:['🎯 Цел','up'],loss:['🛑 Стоп','dn'],expired:['⏰ Истечен','wt']};
+    $('qhist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td><b>${esc(h.coin)}</b> ${h.dir===1?'LONG':'SHORT'}</td><td class="${(R[h.res]||R.expired)[1]}">${(R[h.res]||R.expired)[0]}</td><td>${sg(+h.pct)}%</td><td>${sg(+(h.rNet??h.r))}R</td><td class="mute">${esc(dt(h.closedAt))}</td></tr>`).join(''):'<tr><td class="mute">Уште нема затворени сигнали.</td></tr>';
+    if(S.updated)$('qupd').textContent='Ботот последен пат провери: '+dt(S.updated)+'. Експеримент: SHORT носи повеќе од LONG во тестот.';
+  }catch(e){$('qstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
+}
+loadSmc();setInterval(loadSmc,300000);
 async function loadMilos(){
   const TFN={'15m':'15 мин','1h':'1 ч'},side=d=>d===1?'LONG':'SHORT',dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`};
   const sg=x=>(x>=0?'+':'')+x.toFixed(1);
