@@ -1,0 +1,20 @@
+4h Пробив 20 (над/под EMA200, ADX≥20): 591 тр, 31% погодок, нето 31.1R (без пров. 56.8) | скриени 1× 22.2R 2× 12.9R (178) | пад −58.3R | LONG 17.4 SHORT 13.8
+    EURUSD 20 · GBPUSD 1 · USDJPY -20 · AUDUSD -2 · USDCAD 9 · XAUUSD 23
+4h Пробив 10 (над/под EMA200, ADX≥20): 669 тр, 32% погодок, нето 47.4R (без пров. 76.6) | скриени 1× 30.9R 2× 20.1R (201) | пад −46.9R | LONG 32.2 SHORT 15.2
+    EURUSD 24 · GBPUSD -5 · USDJPY -16 · AUDUSD 0 · USDCAD 4 · XAUUSD 41
+4h 3 EMA (9/21/55): 491 тр, 32% погодок, нето 32.1R (без пров. 52.8) | скриени 1× 4.3R 2× -3.4R (149) | пад −52.5R | LONG 13.3 SHORT 18.8
+    EURUSD -5 · GBPUSD 11 · USDJPY 15 · AUDUSD -6 · USDCAD -13 · XAUUSD 31
+4h Пулс-тренд (EMA200 + MACD + ADX≥20, RSI): 317 тр, 31% погодок, нето 26.3R (без пров. 40.7) | скриени 1× 40.4R 2× 34.9R (96) | пад −26.1R | LONG 12.6 SHORT 13.7
+    EURUSD 10 · GBPUSD -17 · USDJPY -1 · AUDUSD -8 · USDCAD 12 · XAUUSD 30
+4h 4 парчиња (sweep+BOS+FVG+Фиб 0,618): 142 тр, 32% погодок, нето -15.9R (без пров. -7.6) | скриени 1× -4.4R 2× -7.2R (43) | пад −34.1R | LONG 1.2 SHORT -17.1
+    EURUSD -0 · GBPUSD -9 · USDJPY 2 · AUDUSD 7 · USDCAD -14 · XAUUSD -2
+1d Пробив 20 (над/под EMA200, ADX≥20): 539 тр, 38% погодок, нето 59.4R (без пров. 66.9) | скриени 1× 25.8R 2× 23.2R (162) | пад −21.8R | LONG 61.8 SHORT -2.4
+    EURUSD 19 · GBPUSD -13 · USDJPY 8 · AUDUSD 7 · USDCAD 0 · XAUUSD 38
+1d Пробив 10 (над/под EMA200, ADX≥20): 619 тр, 37% погодок, нето 52.8R (без пров. 61.4) | скриени 1× 26.7R 2× 23.7R (186) | пад −37.8R | LONG 71.6 SHORT -18.8
+    EURUSD 21 · GBPUSD -19 · USDJPY 5 · AUDUSD 4 · USDCAD -1 · XAUUSD 41
+1d 3 EMA (9/21/55): 557 тр, 41% погодок, нето 50.8R (без пров. 58.3) | скриени 1× 45.5R 2× 42.9R (168) | пад −29.7R | LONG 22.6 SHORT 28.2
+    EURUSD 23 · GBPUSD 11 · USDJPY 4 · AUDUSD 9 · USDCAD 1 · XAUUSD 3
+1d Пулс-тренд (EMA200 + MACD + ADX≥20, RSI): 273 тр, 39% погодок, нето 22.5R (без пров. 26.2) | скриени 1× 13.1R 2× 11.8R (82) | пад −23.7R | LONG -1.9 SHORT 24.5
+    EURUSD 8 · GBPUSD 1 · USDJPY 8 · AUDUSD 5 · USDCAD -4 · XAUUSD 4
+1d 4 парчиња (sweep+BOS+FVG+Фиб 0,618): 132 тр, 36% погодок, нето 6.6R (без пров. 9.3) | скриени 1× -10.8R 2× -11.7R (40) | пад −14.9R | LONG 2.5 SHORT 4.1
+    EURUSD 14 · GBPUSD -5 · USDJPY 6 · AUDUSD -16 · USDCAD 2 · XAUUSD 6
