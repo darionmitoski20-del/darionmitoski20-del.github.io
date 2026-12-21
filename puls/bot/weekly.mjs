@@ -16,7 +16,9 @@ function block(name, S, note = '') {
   let eq = 0, pk = 0, dd = 0; for (const h of H) { eq += R(h); pk = Math.max(pk, eq); dd = Math.max(dd, pk - eq); }
   const avg = a => a.length ? a.reduce((s, h) => s + R(h), 0) / a.length : 0;
   if (!H.length) return `${name}\n• нема затворени сигнали, отворени: ${(S.open || []).length}${note}`;
-  return `${name}\n• затворени ${H.length}: ${w.length} цел, ${l.length} стоп${e ? `, ${e} истечени` : ''} (${Math.round(w.length / H.length * 100)}% погодок)\n• вкупно ${sign(H.reduce((s, h) => s + R(h), 0))}R · просечна добивка ${sign(avg(w))}R, просечен губиток ${sign(avg(l))}R\n• најголем пад во неделата: −${dd.toFixed(1).replace('.', ',')}R · отворени сега: ${(S.open || []).length}${note}`;
+  const be = (avg(w) > 0 && avg(l) < 0) ? Math.round(-avg(l) / (avg(w) - avg(l)) * 100) : null;
+  const beLine = be === null ? '' : `\n• за нула им треба ${be}% погодок, имаат ${Math.round(w.length / H.length * 100)}%${H.length < 10 ? ' (премалку трговии за заклучок)' : ''}`;
+  return `${name}\n• затворени ${H.length}: ${w.length} цел, ${l.length} стоп${e ? `, ${e} истечени` : ''} (${Math.round(w.length / H.length * 100)}% погодок)\n• вкупно ${sign(H.reduce((s, h) => s + R(h), 0))}R · просечна добивка ${sign(avg(w))}R, просечен губиток ${sign(avg(l))}R\n• најголем пад во неделата: −${dd.toFixed(1).replace('.', ',')}R · отворени сега: ${(S.open || []).length}${beLine}${note}`;
 }
 const P = read('./state.json'), M = read('./milos-state.json'), A = read('./ai-state.json'), B = read('./breakout-state.json'), O = read('./orb-state.json'), E = read('./ema3-state.json'), Q = read('./smc-state.json'), F = read('./forex-state.json');
 const pauseNote = P.pauseUntil && P.pauseUntil > now.getTime() ? '\n• ⏸ пауза на нови сигнали до ' + new Date(P.pauseUntil).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '';
