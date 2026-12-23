@@ -40,7 +40,7 @@ header{padding:20px 0 8px}
 <header class="wrap">
   <div class="top">
     <div class="logo">Пулс<b>.</b> <span class="mute" style="font-weight:400;font-size:15px">прототип за крипто сигнали</span></div>
-    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><a href="#breakout" style="color:inherit;font-size:14px">🟣 Пробив</a><a href="#orb" style="color:inherit;font-size:14px">🟠 Опсег</a><a href="#ema3" style="color:inherit;font-size:14px">🟤 3 EMA</a><a href="#smc" style="color:inherit;font-size:14px">🧩 4 парчиња</a><a href="#forex" style="color:inherit;font-size:14px">💱 Форекс</a><a href="#sar" style="color:inherit;font-size:14px">🟡 Злато SAR</a><a href="#versions" style="color:inherit;font-size:14px">🧾 Верзии</a><div id="status" class="mute">Вчитувам цени…</div></div>
+    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><a href="#breakout" style="color:inherit;font-size:14px">🟣 Пробив</a><a href="#orb" style="color:inherit;font-size:14px">🟠 Опсег</a><a href="#ema3" style="color:inherit;font-size:14px">🟤 3 EMA</a><a href="#smc" style="color:inherit;font-size:14px">🧩 4 парчиња</a><a href="#forex" style="color:inherit;font-size:14px">💱 Форекс</a><a href="#rsi2" style="color:inherit;font-size:14px">⚪ RSI2</a><a href="#sar" style="color:inherit;font-size:14px">🟡 Злато SAR</a><a href="#versions" style="color:inherit;font-size:14px">🧾 Верзии</a><div id="status" class="mute">Вчитувам цени…</div></div>
   </div>
   <div class="bar" id="mkts" role="group" aria-label="Пазар"></div>
   <div class="bar" id="coins" role="group" aria-label="Коина"></div>
@@ -319,6 +319,17 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 </section>
 
 
+<section class="bt" id="rsi2">
+  <h2>Девети дел: RSI2 враќање на акции (дневен) <span class="badge b-mid">Експеримент</span></h2>
+  <p class="mute" style="margin-bottom:12px">AAPL, NVDA, TSLA, MSFT и SPY. Акцијата е над 200-дневниот просек, а RSI(2) падне под 10 (силна распродажба за два дена): влез на отворање на следниот ден. Излез кога свеќата ќе затвори над 5-дневниот просек, стоп 3×ATR, најмногу 10 дена. Само LONG.</p>
+  <p class="mute" style="margin-bottom:12px"><b>Слаб доказ:</b> во тестот (4 години, провизија 0,2%) 64% погодок и +65%, но 2024 е +75%, а 2025 е −18%. Просечниот губиток (2,9%) е поголем од просечната добивка (1,9%), а со двојни провизии на скриените податоци резултатот е близу нула. Затоа е означен како експеримент.</p>
+  <div class="stats" id="rsstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Сигнал од</th></tr></thead><tbody id="rsopen"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="rshist"></tbody></table></div>
+  <p class="mute" id="rsupd" style="margin-top:10px;font-size:13px"></p>
+</section>
 <section class="bt" id="versions">
   <h2>Дневник на верзии</h2>
   <p class="mute" style="margin-bottom:12px">Секоја промена на правилата се запишува тука: што, зошто и каков доказ има. Правило: по секоја промена чекаме 3–4 недели пред следната, за да знаеме што направило ефект.</p>
@@ -672,6 +683,20 @@ async function loadFx(){
   }catch(e){$('fxstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
 }
 loadFx();setInterval(loadFx,300000);
+async function loadRs(){
+  const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
+  const sg=x=>(x>=0?'+':'')+x.toFixed(1);
+  try{
+    const r=await fetch('bot/rsi2-state.json',{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();
+    const H=S.history||[],O=S.open||[],w=H.filter(x=>x.pct>0).length,sum=H.reduce((a,x)=>a+(x.rNet??x.r),0);
+    $('rsstats').innerHTML=[[H.length?Math.round(w/H.length*100)+'%':'—','во плус'],[sg(sum)+'R','вкупно, со провизии'],[`${w} / ${H.length-w}`,'плус / минус'],[O.length,'отворени сега']].map(([a,b])=>`<div><div class="big">${a}</div><div>${b}</div></div>`).join('');
+    $('rsopen').innerHTML=O.length?O.map(o=>`<tr><td><b>${esc(o.coin)}</b> <span class="up">LONG</span></td><td>${o.entry?(+o.entry).toFixed(2):'на следното отворање'}</td><td>${dt(o.at)}</td></tr>`).join(''):'<tr><td colspan="3" class="mute">Нема отворени сигнали.</td></tr>';
+    const R={win:['✅ Излез','up'],loss:['🛑 Стоп','dn'],expired:['⏰ Истечен','wt']};
+    $('rshist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td><b>${esc(h.coin)}</b> LONG</td><td class="${(R[h.res]||R.expired)[1]}">${(R[h.res]||R.expired)[0]}</td><td>${sg(+h.pct)}%</td><td>${sg(+(h.rNet??h.r))}R</td><td>${dt(h.closedAt)}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">Сè уште нема затворени сигнали.</td></tr>';
+    if(S.updated)$('rsupd').textContent='Ботот последен пат провери: '+dt(S.updated)+'.';
+  }catch(e){$('rsstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
+}
+loadRs();setInterval(loadRs,300000);
 async function loadSar(){
   const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
   const sg=x=>(x>=0?'+':'')+x.toFixed(1),p=x=>(+x).toFixed(2);
