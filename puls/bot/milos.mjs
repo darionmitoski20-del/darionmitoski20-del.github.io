@@ -39,6 +39,7 @@ async function load(sym, tf) {
   }
   return null;
 }
+const NEW_OFF = true;
 async function send(text) {
   for (let i = 1; ; i++) {
     try {
@@ -127,6 +128,8 @@ for (const coin of COINS) {
       sent++;
     }
 
+    // исклучено 22.12.2026: нема нови сигнали, отворените се следат до затворање
+    if (NEW_OFF) continue;
     // нов сигнал: последните 2 затворени свеќи (ако некое пуштање задоцнило), само свеж
     for (const i of [k.length - 2, k.length - 1]) {
       const b = k[i], at = b.t + MS[tf], id = `${key}|${b.t}`;

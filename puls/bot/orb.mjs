@@ -16,6 +16,7 @@ const sign = x => (x >= 0 ? '+' : '') + x.toFixed(1).replace('.', ',');
 const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 function when(t) { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone: 'America/New_York', day: '2-digit', month: '2-digit',
   year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(t).map(x => [x.type, x.value])); return `${p.day}.${p.month}.${p.year} ${p.hour}:${p.minute}`; }
+const NEW_OFF = true;
 async function send(text) {
   for (let i = 1; ; i++) {
     try {
@@ -54,6 +55,7 @@ for (const sym of STOCKS) {
       }
       continue;
     }
+    if (NEW_OFF) continue; // исклучено 22.12.2026: нема нови сигнали, отворените се следат до затворање
     if (!g || S.seen[id]) continue;
     S.seen[id] = 1;
     const at = g.at + 9e5;
