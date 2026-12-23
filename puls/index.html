@@ -40,7 +40,7 @@ header{padding:20px 0 8px}
 <header class="wrap">
   <div class="top">
     <div class="logo">Пулс<b>.</b> <span class="mute" style="font-weight:400;font-size:15px">прототип за крипто сигнали</span></div>
-    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><a href="#breakout" style="color:inherit;font-size:14px">🟣 Пробив</a><a href="#orb" style="color:inherit;font-size:14px">🟠 Опсег</a><a href="#ema3" style="color:inherit;font-size:14px">🟤 3 EMA</a><a href="#smc" style="color:inherit;font-size:14px">🧩 4 парчиња</a><a href="#forex" style="color:inherit;font-size:14px">💱 Форекс</a><a href="#rsi2" style="color:inherit;font-size:14px">⚪ RSI2</a><a href="#goldtrend" style="color:inherit;font-size:14px">🟠 Злато</a><a href="#linkbb" style="color:inherit;font-size:14px">🔗 LINK</a><a href="#sar" style="color:inherit;font-size:14px">🟡 Злато SAR</a><a href="#versions" style="color:inherit;font-size:14px">🧾 Верзии</a><div id="status" class="mute">Вчитувам цени…</div></div>
+    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><a href="#breakout" style="color:inherit;font-size:14px">🟣 Пробив</a><a href="#orb" style="color:inherit;font-size:14px">🟠 Опсег</a><a href="#ema3" style="color:inherit;font-size:14px">🟤 3 EMA</a><a href="#smc" style="color:inherit;font-size:14px">🧩 4 парчиња</a><a href="#forex" style="color:inherit;font-size:14px">💱 Форекс</a><a href="#rsi2" style="color:inherit;font-size:14px">⚪ RSI2</a><a href="#goldtrend" style="color:inherit;font-size:14px">🟠 Злато</a><a href="#linkbb" style="color:inherit;font-size:14px">🔗 LINK</a><a href="#eurusdrsi" style="color:inherit;font-size:14px">💶 EUR/USD</a><a href="#sar" style="color:inherit;font-size:14px">🟡 Злато SAR</a><a href="#versions" style="color:inherit;font-size:14px">🧾 Верзии</a><div id="status" class="mute">Вчитувам цени…</div></div>
   </div>
   <div class="bar" id="mkts" role="group" aria-label="Пазар"></div>
   <div class="bar" id="coins" role="group" aria-label="Коина"></div>
@@ -351,6 +351,17 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="lbhist"></tbody></table></div>
   <p class="mute" id="lbupd" style="margin-top:10px;font-size:13px"></p>
+</section>
+<section class="bt" id="eurusdrsi">
+  <h2>Дванаесетти дел: EUR/USD, RSI враќање (4 ч) <span class="badge b-mid">Експеримент</span></h2>
+  <p class="mute" style="margin-bottom:12px">EUR/USD, 4-часовни свеќи, LONG и SHORT. RSI(14) под 25 → LONG, над 75 → SHORT, влез на отворање на следната свеќа. Стоп 1,5×ATR, цел 1,5×ATR (1R), најмногу 60 свеќи. Околу 1 сигнал на две недели.</p>
+  <p class="mute" style="margin-bottom:12px"><b>Слаб доказ:</b> EUR/USD 4 ч, 2,7 години, со провизии: 70 трговии, ~60% погодок, +12R вкупно (скриени 30%: +6R). Од 20 проверени комбинации на стоп/цел само околу 5 се плус на двата дела, па правилото е чувствително. Подобро од него на EUR/USD е дневниот 3 EMA што веќе е во Форекс-делот, но дава само неколку сигнали годишно.</p>
+  <div class="stats" id="eustats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Стоп</th><th>Цел</th></tr></thead><tbody id="euopen"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="euhist"></tbody></table></div>
+  <p class="mute" id="euupd" style="margin-top:10px;font-size:13px"></p>
 </section>
 <section class="bt" id="versions">
   <h2>Дневник на верзии</h2>
@@ -747,6 +758,20 @@ async function loadLb(){
   }catch(e){$('lbstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
 }
 loadLb();setInterval(loadLb,300000);
+async function loadEu(){
+  const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
+  const sg=x=>(x>=0?'+':'')+x.toFixed(1);
+  try{
+    const r=await fetch('bot/eurusdrsi-state.json',{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();
+    const H=S.history||[],O=S.open||[],w=H.filter(x=>x.res==='win').length,l=H.filter(x=>x.res==='loss').length,sum=H.reduce((a,x)=>a+(x.rNet??x.r),0);
+    $('eustats').innerHTML=[[H.length?Math.round(w/H.length*100)+'%':'—','погодоци'],[sg(sum)+'R','вкупно, со провизии'],[`${w} / ${l}`,'цел / стоп'],[O.length,'отворени сега']].map(([a,b])=>`<div><div class="big">${a}</div><div>${b}</div></div>`).join('');
+    $('euopen').innerHTML=O.length?O.map(o=>`<tr><td><span class="${o.dir===1?'up':'dn'}">${o.dir===1?'LONG':'SHORT'}</span></td><td>${o.entry?(+o.entry).toFixed(5):'на следното отворање'}</td><td>${o.stop?(+o.stop).toFixed(5):'—'}</td><td>${o.tgt?(+o.tgt).toFixed(5):'—'}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">Нема отворени сигнали.</td></tr>';
+    const R={win:['🎯 Цел','up'],loss:['🛑 Стоп','dn'],expired:['⏰ Истечен','wt']};
+    $('euhist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td>${h.dir===1?'LONG':'SHORT'}</td><td class="${(R[h.res]||R.expired)[1]}">${(R[h.res]||R.expired)[0]}</td><td>${sg(+h.pct)}%</td><td>${sg(+(h.rNet??h.r))}R</td><td>${dt(h.closedAt)}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">Сè уште нема затворени сигнали.</td></tr>';
+    if(S.updated)$('euupd').textContent='Ботот последен пат провери: '+dt(S.updated)+'.';
+  }catch(e){$('eustats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
+}
+loadEu();setInterval(loadEu,300000);
 async function loadSar(){
   const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
   const sg=x=>(x>=0?'+':'')+x.toFixed(1),p=x=>(+x).toFixed(2);
