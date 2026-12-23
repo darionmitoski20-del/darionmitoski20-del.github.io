@@ -3,7 +3,7 @@
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 const KEY = process.env.TWELVEDATA_KEY;
 if (!KEY) { console.log('Нема TWELVEDATA_KEY.'); process.exit(1); }
-const PAIRS = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'USD/CHF', 'NZD/USD', 'EUR/JPY', 'GBP/JPY', 'EUR/GBP', 'EUR/CHF', 'AUD/JPY', 'EUR/AUD', 'GBP/CHF', 'CAD/JPY'];
+const PAIRS = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'USD/CHF', 'NZD/USD', 'EUR/JPY', 'GBP/JPY', 'EUR/GBP', 'EUR/CHF', 'AUD/JPY', 'EUR/AUD', 'GBP/CHF', 'CAD/JPY', 'XAU/USD'];
 const IV = { '15m': ['15min', 9e5], '1h': ['1h', 36e5], '4h': ['4h', 144e5], '1d': ['1day', 864e5] };
 const dir = new URL('./data/forex/', import.meta.url); mkdirSync(dir, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
