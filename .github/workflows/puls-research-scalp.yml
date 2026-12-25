@@ -1,0 +1,33 @@
+name: Пулс истражување (скалпинг)
+
+on:
+  push:
+    paths: ['puls/research/fetch-scalp.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: puls-bot
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Симни историја за скалпинг
+        run: node puls/research/fetch-scalp.mjs
+        env:
+          TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
+      - name: Зачувај
+        run: |
+          git config user.name "puls-bot"
+          git config user.email "puls-bot@users.noreply.github.com"
+          git add puls/research/data/scalp
+          git commit -m "Пулс истражување: историја за скалпинг [skip ci]" && git pull -q --rebase origin main && git push
