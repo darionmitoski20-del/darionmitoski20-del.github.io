@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Пулс — крипто сигнали</title>
+<title>Пулс — сигнали</title>
 <meta name="claude:search" content="Прототип на апликација за крипто сигнали за единаесет коини (BTC, ETH, SOL, BNB, XRP, DOGE, ADA, AVAX, LINK, LTC, ENA) и пет акции (AAPL, NVDA, TSLA, MSFT, SPY). За секоја коина и временска рамка дава одлука long, short или чекај, со влез, стоп, цели и причини од тренд, моментум, волатилност и волумен. Темен графикон со свеќи и линии за нивоата, плус тест на скриени 30% од податоците со двојни трошоци, kill switch со лимити за ризик и симулирана пробна сметка, дневник на тестирани идеи и статистика на испратените сигнали од Telegram ботот.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -39,14 +39,41 @@ header{padding:20px 0 8px}
 </style>
 <header class="wrap">
   <div class="top">
-    <div class="logo">Пулс<b>.</b> <span class="mute" style="font-weight:400;font-size:15px">прототип за крипто сигнали</span></div>
-    <div style="display:flex;gap:16px;align-items:center"><a href="#milos" style="color:inherit;font-size:14px">🔵 Милош</a><a href="#ai" style="color:inherit;font-size:14px">🤖 AI</a><a href="#breakout" style="color:inherit;font-size:14px">🟣 Пробив</a><a href="#orb" style="color:inherit;font-size:14px">🟠 Опсег</a><a href="#ema3" style="color:inherit;font-size:14px">🟤 3 EMA</a><a href="#smc" style="color:inherit;font-size:14px">🧩 4 парчиња</a><a href="#forex" style="color:inherit;font-size:14px">💱 Форекс</a><a href="#rsi2" style="color:inherit;font-size:14px">⚪ RSI2</a><a href="#goldtrend" style="color:inherit;font-size:14px">🟠 Злато</a><a href="#linkbb" style="color:inherit;font-size:14px">🔗 LINK</a><a href="#eurusdrsi" style="color:inherit;font-size:14px">💶 EUR/USD</a><a href="#roc200" style="color:inherit;font-size:14px">🧭 Моментум</a><a href="#sar" style="color:inherit;font-size:14px">🟡 Злато SAR</a><a href="#versions" style="color:inherit;font-size:14px">🧾 Верзии</a><div id="status" class="mute">Вчитувам цени…</div></div>
+    <div class="logo">Пулс<b>.</b> <span class="mute" style="font-weight:400;font-size:15px">сигнали</span></div>
+    <div id="status" class="mute">Вчитувам цени…</div>
   </div>
   <div class="bar" id="mkts" role="group" aria-label="Пазар"></div>
   <div class="bar" id="coins" role="group" aria-label="Коина"></div>
   <div class="bar tf" id="tfs" role="group" aria-label="Временска рамка"></div>
 </header>
 
+<style>
+.partsnav{position:sticky;top:0;z-index:20;background:rgba(26,15,31,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:8px}
+.navin{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.navin::-webkit-scrollbar{display:none}
+.navin a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.navin a:active{background:var(--panel)}
+section[id]{scroll-margin-top:64px}
+details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"▾";color:var(--mute);font-size:20px;flex:none;transition:transform .2s}
+details[open]>summary::after{transform:rotate(180deg)}
+details>summary h2{margin:0;font-size:clamp(19px,4.6vw,26px);line-height:1.2}
+details[open]>summary{margin-bottom:14px}
+.bt .badge{margin-left:6px;font-size:12px;padding:3px 10px;white-space:nowrap}
+.ov{display:grid;gap:8px}
+.ov a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 14px;background:#120a16;border-radius:14px;color:inherit;text-decoration:none}
+.ov a b{font-weight:600}
+.ov a small{color:var(--mute);font-size:13px;grid-column:1}
+.ov a .r{grid-column:2;grid-row:1/3;font:600 20px "Inter Tight";text-align:end;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+ .bt{padding:16px;border-radius:16px;margin-bottom:16px}
+ .stats{gap:14px 28px}
+ .bt p{font-size:14px}
+ .wrap{padding-inline:14px}
+ h3{font-size:14px}
+}
+</style>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;padding:16px 0 32px}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -64,6 +91,9 @@ header{padding:20px 0 8px}
 .lv dt{color:var(--mute)}.lv dd{margin:0;text-align:end;font-variant-numeric:tabular-nums;font-weight:500}
 .inval{font-size:14px;border-top:1px solid var(--line);padding-top:14px}
 </style>
+<nav class="partsnav" aria-label="Делови"><div class="wrap navin">
+<a href="#overview">📋 Преглед</a><a href="#botstats">📈 Пулс</a><a href="#milos">🔵 Милош</a><a href="#breakout">🟣 Пробив</a><a href="#orb">🟠 Опсег</a><a href="#ema3">🟤 3 EMA</a><a href="#smc">🧩 4 парчиња</a><a href="#forex">💱 Форекс</a><a href="#sar">🟡 Злато SAR</a><a href="#rsi2">⚪ RSI2</a><a href="#goldtrend">🟠 Злато</a><a href="#linkbb">🔗 LINK</a><a href="#eurusdrsi">💶 EUR/USD</a><a href="#roc200">🧭 Моментум</a><a href="#ai">🤖 AI</a><a href="#versions">🧾 Верзии</a>
+</div></nav>
 <main class="wrap">
 <section class="hero">
   <div class="chartbox">
@@ -134,17 +164,23 @@ th{text-align:start;font-weight:500;color:var(--mute);font-size:13px;padding:8px
 td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .ghost{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;margin-top:14px}
 </style>
+<section class="bt" id="overview">
+  <h2>Резултати по делови</h2>
+  <p class="mute" style="margin-bottom:12px">Сите стратегии накусо: затворени сигнали и вкупен резултат во R, со провизии. Допри за детали. Мал примерок значи слаб доказ.</p>
+  <div class="ov" id="ovlist"><span class="mute">Се вчитува…</span></div>
+</section>
+
 <section class="bt" id="oos">
-  <h2>Тест на скриени податоци <span id="oosb"></span></h2>
+  <details><summary><h2>Тест на скриени податоци <span id="oosb"></span></h2></summary>
   <p class="mute" style="margin-bottom:16px">Стратегијата се гради на првите 70% од свеќите. Последните 30% се скриени и на нив се тестира, со двојни трошоци (0,4% по трејд наместо 0,2%). Ако заработува само на старите податоци, таа е „пренаучена“ и ја отфрламе.</p>
   <div class="split">
     <div><h3>Првите 70% · нормални трошоци</h3><div class="stats" id="sin"></div></div>
     <div><h3>Скриените 30% · двојни трошоци</h3><div class="stats" id="sout"></div></div>
   </div>
   <p class="mute" id="oosnote"></p>
-</section>
+</details></section>
 
-<section class="bt" id="kill">
+<div hidden><section class="bt" id="kill">
   <h2>Kill switch <span id="killb"></span></h2>
   <p class="mute" style="margin-bottom:16px">Лимитите се во кодот, не во промптот. Пред секој налог се извршува проверката подолу. Ако е пробиена, ботот не тргува. Симулација на пробна сметка од $10.000 со главната стратегија.</p>
   <pre id="code"></pre>
@@ -156,10 +192,10 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   </div>
   <svg id="eq" role="img" aria-label="Состојба на пробната сметка"></svg>
   <div class="stats" id="kstats"></div>
-</section>
+</section></div>
 
 <section class="bt" id="botstats">
-  <h2>Статистика на Telegram ботот</h2>
+  <details><summary><h2>📈 Пулс (главна), статистика</h2></summary>
   <p class="mute" style="margin-bottom:16px">Секој сигнал што ботот го праќа се следи до целта (погодок) или стоп. Ако нема исход за 48 свеќи, се затвора по тековна цена. Резултатот е во R: колку пати ризикот е заработен или изгубен, без провизии.</p>
   <div class="stats" id="bstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
@@ -167,10 +203,11 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R</th><th>Затворен</th></tr></thead><tbody id="bhist"></tbody></table></div>
   <p class="mute" id="bupd" style="margin-top:12px;font-size:13px"></p>
-</section>
+</details></section>
 
 <section class="bt" id="milos">
-  <h2>Втор дел: стратегијата на Милош <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>🔵 Милош (ликвидност) <span class="badge b-mid">Експеримент</span></h2></summary>
+  <p class="b-no" style="margin:0 0 12px;padding:10px 12px;border-radius:10px;font-size:14px">Нови сигнали се исклучени од 22.12 (негативен резултат). Ботот само ги следи и затвора отворените.</p>
   <p class="mute" style="margin-bottom:12px">„Liquidity sweep“ од видеото на Милош HundredX. Ботот бара недопрени дна и врвови на 4 ч (таму стојат стоповите на другите). Кога на 15 мин или 1 ч свеќата ќе фитилува под дното и ќе затвори назад над него, тоа е LONG (за врв е SHORT), но само во насока на 4-часовниот тренд. Стопот е 2×ATR зад фитилот (од 17.12, наместо тесен стоп веднаш зад фитилот), а целта е следната недопрена ликвидност на спротивната страна, најмалку 1 : 2. Пораките во Telegram се потпишани со 🔵 МИЛОШ, а сигналите на Пулс со 📈 ПУЛС.</p>
   <div class="stats" id="mstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
@@ -186,10 +223,11 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     <tr><td>Пулс главна, 4 ч (за споредба)</td><td>1090</td><td>31%</td><td class="up">+57,1R</td><td class="up">+29,1R</td></tr>
   </tbody></table></div>
   <p class="mute" id="mupd" style="margin-top:12px;font-size:13px">Податоци: 15 мин за 83 дена, 1 ч за 208 дена, 4 ч за 500 дена. Тесниот стоп значи дека провизијата е голем дел од ризикот.</p>
-</section>
+</details></section>
 
 <section class="bt" id="ai">
-  <h2>Трет дел: 🤖 AI анализа <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>🤖 AI анализа <span class="badge b-mid">Експеримент</span></h2></summary>
+  <p class="b-no" style="margin:0 0 12px;padding:10px 12px;border-radius:10px;font-size:14px">Неактивно: нема OpenAI клуч. Ќе работи кога ќе се додаде.</p>
   <p class="mute" style="margin-bottom:12px">На секои 4 часа AI агент (OpenAI) анализира 5 коини (BTC, ETH, SOL, BNB, XRP): свеќите на 4 ч и 1 ден, индикаторите, што велат Пулс и Милош, и свежи вести од интернет. За секоја коина вели LONG, SHORT или чекај, со стоп и цел. Ботот ги одбива предлозите со стоп потесен од ATR или ризик/добивка под 1 : 1,5, и праќа најмногу 2 отворени во иста насока. Пораките се потпишани со 🤖 AI АНАЛИЗА.</p>
   <p id="aimkt" style="margin-bottom:8px"></p>
   <p class="mute" id="ainews" style="margin-bottom:16px"></p>
@@ -201,10 +239,10 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="aihist"></tbody></table></div>
   <p class="mute" id="aiupd" style="margin-top:12px;font-size:13px"></p>
-</section>
+</details></section>
 
 <section class="bt" id="breakout">
-  <h2>Трет дел: пробив на акции <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>🟣 Пробив на акции <span class="badge b-mid">Експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">Само за акции (AAPL, NVDA, TSLA, MSFT, SPY), само LONG, дневна рамка. Сигнал кога денот затвора над највисокиот врв од последните 10 дена, над 200-дневниот просек и трендот е силен (ADX ≥ 20). Стоп 2×ATR, цел 3× ризикот, најмногу 30 дена. Исходите стигаат во Telegram.</p>
   <div class="stats" id="bstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
@@ -221,10 +259,11 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     <tr><td>Стисок на волатилност</td><td>63</td><td>35%</td><td class="dn">−1R</td><td class="dn">−19R</td></tr>
   </tbody></table></div>
   <p class="mute" id="bupd" style="margin-top:12px;font-size:13px">Внимание: само 69 сигнали (околу 2 месечно) и акциите растеа во тој период, па доказот е слаб. Скриените 30% се само 21 сигнал.</p>
-</section>
+</details></section>
 
 <section class="bt" id="orb">
-  <h2>Четврти дел: пробив на отворениот опсег <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>🟠 Опсег на акции (15 мин) <span class="badge b-mid">Експеримент</span></h2></summary>
+  <p class="b-no" style="margin:0 0 12px;padding:10px 12px;border-radius:10px;font-size:14px">Нови сигнали се исклучени од 22.12 (негативен резултат). Ботот само ги следи и затвора отворените.</p>
   <p class="mute" style="margin-bottom:12px">Само акции (AAPL, NVDA, TSLA, MSFT, SPY), 15 мин. Првите 30 минути од берзата (9:30–10:00) даваат опсег. Кога 15-мин свеќа затвора над врвот (LONG) или под дното (SHORT), следи сигнал. Стоп на спротивната страна на опсегот, цел 2× ризикот, излез на 15:45. Идејата е копирана од тема на GitHub.</p>
   <div class="stats" id="ostats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
@@ -238,10 +277,10 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     <tr><td>Само SHORT</td><td>79</td><td>—</td><td class="up">+9,7R</td></tr>
   </tbody></table></div>
   <p class="mute" id="oupd" style="margin-top:12px;font-size:13px">Нема доказ: само 37 дена податоци, без провизии +20,1R, со провизии −2,9R. Скриени податоци не може да се направат.</p>
-</section>
+</details></section>
 
 <section class="bt" id="ema3">
-  <h2>Петти дел: 3 EMA (крипто, 4 ч) <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>🟤 3 EMA крипто (4 ч) <span class="badge b-mid">Експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">Класична стратегија од TradingView: брзиот просек (EMA9) го пресекува средниот (EMA21) во насока на трендот (цената над/под EMA55). 11 коини, 4 ч, LONG и SHORT. Стоп 2×ATR, цел 3× ризикот, најмногу 10 дена. Напишана од нула според стандардната формула.</p>
   <div class="stats" id="e3stats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
@@ -257,10 +296,10 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     <tr><td>Supertrend</td><td>533</td><td class="dn">−41,5R</td><td class="dn">−30,7R</td></tr>
   </tbody></table></div>
   <p class="mute" id="e3upd" style="margin-top:12px;font-size:13px">Слаб експеримент: добивката доаѓа од SHORT во пазар што падна, а најголемиот пад е −74R.</p>
-</section>
+</details></section>
 
 <section class="bt" id="smc">
-  <h2>Шести дел: „4 парчиња“ (крипто, 4 ч) <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>🧩 „4 парчиња“ крипто (4 ч) <span class="badge b-mid">Експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">Правило од рилс: 1) цената собори претходно дно/врв со фитил и затвора назад (sweep), 2) затвора над/под претходната структура (BOS), 3) остава празнина (FVG), 4) чекаме враќање до Фибоначи 0,618. Лимит налог, стоп зад фитилот, цел 2× ризикот. 11 коини, 4 ч, LONG и SHORT.</p>
   <div class="stats" id="qstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
@@ -276,10 +315,10 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     <tr><td>Акции 4 ч</td><td>20</td><td class="dn">−3,7R</td><td class="dn">−0,8R</td></tr>
   </tbody></table></div>
   <p class="mute" id="qupd" style="margin-top:12px;font-size:13px">Најдобар резултат досега, но SHORT носи повеќе (+32R) од LONG (+8R), а тестот претпоставува дека лимит налогот секогаш се исполнува.</p>
-</section>
+</details></section>
 
 <section class="bt" id="forex">
-  <h2>Седми дел: форекс и злато, 3 EMA (дневен) <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>💱 Форекс и злато, 3 EMA (дневен) <span class="badge b-mid">Експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">EUR/USD, GBP/USD, USD/JPY, AUD/USD, USD/CAD и злато (XAU/USD), дневна рамка. EMA9 го пресекува EMA21 во насока на EMA55 (цената над/под EMA55), LONG и SHORT. Стоп 2×ATR, цел 3× ризикот, најмногу 30 дена. Сигналите се ретки, околу 2–3 месечно.</p>
   <div class="stats" id="fxstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
@@ -296,10 +335,10 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   </tbody></table></div>
   <p class="mute" style="font-size:13px;margin-top:8px">Пробивот и Пулс-тренд на 4 ч добивката ја носат главно со златото (злато +41R, а без него околу 0), затоа ги нема во ботот.</p>
   <p class="mute" id="fxupd" style="margin-top:12px;font-size:13px">Резултатот е добар на овие 6, но на 7 други пара истото правило беше −26R (скриени 30% околу нула), па доказот е послаб. Сигналите се ретки и има серии на загуби.</p>
-</section>
+</details></section>
 
 <section class="bt" id="sar">
-  <h2>Осми дел: злато, Parabolic SAR (4 ч) <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>🟡 Злато, Parabolic SAR (4 ч) <span class="badge b-mid">Експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">Правило од рилс: кога цената ќе пробие над точките на Parabolic SAR, LONG; кога ќе пробие под нив, SHORT. Стопот се точките и тие ја следат цената секои 4 ч. Цел 3× почетниот ризик, но повеќето трејдови ги затвораат точките пред целта. Само злато (XAU/USD), 4 ч, ризик 1% по трејд.</p>
   <div class="stats" id="sarstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворен сигнал</h3>
@@ -316,11 +355,11 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   </tbody></table></div>
   <p class="mute" style="font-size:13px;margin-top:8px">Злато 4 ч: 42% во плус, просечна добивка 1,31R, просечна загуба −0,68R, најголем пад −10,6R, најдолга серија 17 загуби. LONG +57R, SHORT +5R: добивката ја носи растот на златото.</p>
   <p class="mute" id="sarupd" style="margin-top:12px;font-size:13px">Работи само на злато. На валути истото правило е силно во минус.</p>
-</section>
+</details></section>
 
 
 <section class="bt" id="rsi2">
-  <h2>Девети дел: RSI2 враќање на акции (дневен) <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>⚪ RSI2 на акции (дневен) <span class="badge b-mid">Експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">AAPL, NVDA, TSLA, MSFT и SPY. Акцијата е над 200-дневниот просек, а RSI(2) падне под 10 (силна распродажба за два дена): влез на отворање на следниот ден. Излез кога свеќата ќе затвори над 5-дневниот просек, стоп 3×ATR, најмногу 10 дена. Само LONG.</p>
   <p class="mute" style="margin-bottom:12px"><b>Слаб доказ:</b> во тестот (4 години, провизија 0,2%) 64% погодок и +65%, но 2024 е +75%, а 2025 е −18%. Просечниот губиток (2,9%) е поголем од просечната добивка (1,9%), а со двојни провизии на скриените податоци резултатот е близу нула. Затоа е означен како експеримент.</p>
   <div class="stats" id="rsstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
@@ -329,9 +368,9 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="rshist"></tbody></table></div>
   <p class="mute" id="rsupd" style="margin-top:10px;font-size:13px"></p>
-</section>
+</details></section>
 <section class="bt" id="goldtrend">
-  <h2>Десетти дел: злато, Пулс-тренд (4 ч) <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>🟠 Злато, Пулс-тренд (4 ч) <span class="badge b-mid">Експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">XAU/USD, 4-часовни свеќи, LONG и SHORT. Трендот е силен (ADX ≥ 20), цената е над/под EMA200, EMA20 над/под EMA50, MACD хистограмот го менува знакот и RSI е над/под 50. Стоп 2×ATR, цел 3× ризикот, најмногу 60 свеќи.</p>
   <p class="mute" style="margin-bottom:12px"><b>Тест (2,7 години, со провизии):</b> +30R на 52 трејдови, 40% погодок, LONG +14R и SHORT +16R, пад −6R, скриени 30%: +15R. Малку трејдови, а златото тој период силно растеше. Со делот Parabolic SAR е иста облог на злато.</p>
   <div class="stats" id="gtstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
@@ -340,9 +379,9 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="gthist"></tbody></table></div>
   <p class="mute" id="gtupd" style="margin-top:10px;font-size:13px"></p>
-</section>
+</details></section>
 <section class="bt" id="linkbb">
-  <h2>Единаесетти дел: LINK, Боленџер 2σ враќање (4 ч) <span class="badge b-mid">Силен експеримент</span></h2>
+  <details><summary><h2>🔗 LINK, Боленџер (4 ч) <span class="badge b-mid">Силен експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">LINK/USDT, 4-часовни свеќи, LONG и SHORT. Затворање под долната Боленџер лента (SMA20 − 2σ) → LONG, над горната → SHORT. Стоп 2×ATR, цел 1,5×ATR (0,75× ризикот), најмногу 30 свеќи. Побарано: чести сигнали и околу 50% погодок.</p>
   <p class="mute" style="margin-bottom:12px"><b>Слаб доказ:</b> LINK 4 ч, 500 дена, со провизии: 149 трговии, 62% погодок, +8R, скриени 30%: +3R. Но истото правило на другите 10 коини губи (вкупно −146R), па LINK е најверојатно случајност од пребарување на 2.357 комбинации. Целта е помала од стопот: една загуба брише повеќе од една добивка.</p>
   <div class="stats" id="lbstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
@@ -351,9 +390,9 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="lbhist"></tbody></table></div>
   <p class="mute" id="lbupd" style="margin-top:10px;font-size:13px"></p>
-</section>
+</details></section>
 <section class="bt" id="eurusdrsi">
-  <h2>Дванаесетти дел: EUR/USD, RSI враќање (4 ч) <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>💶 EUR/USD, RSI (4 ч) <span class="badge b-mid">Експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">EUR/USD, 4-часовни свеќи, LONG и SHORT. RSI(14) под 25 → LONG, над 75 → SHORT, влез на отворање на следната свеќа. Стоп 1,5×ATR, цел 1,5×ATR (1R), најмногу 60 свеќи. Околу 1 сигнал на две недели.</p>
   <p class="mute" style="margin-bottom:12px"><b>Слаб доказ:</b> EUR/USD 4 ч, 2,7 години, со провизии: 70 трговии, ~60% погодок, +12R вкупно (скриени 30%: +6R). Од 20 проверени комбинации на стоп/цел само околу 5 се плус на двата дела, па правилото е чувствително. Подобро од него на EUR/USD е дневниот 3 EMA што веќе е во Форекс-делот, но дава само неколку сигнали годишно.</p>
   <div class="stats" id="eustats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
@@ -362,9 +401,9 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="euhist"></tbody></table></div>
   <p class="mute" id="euupd" style="margin-top:10px;font-size:13px"></p>
-</section>
+</details></section>
 <section class="bt" id="roc200">
-  <h2>Тринаесетти дел: Моментум над EMA200 (4 ч) <span class="badge b-mid">Експеримент</span></h2>
+  <details><summary><h2>🧭 Моментум над EMA200 (4 ч) <span class="badge b-mid">Експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">10 крипто монети (BTC, ETH, SOL, BNB, XRP, ADA, AVAX, DOGE, LINK, LTC) + злато + EUR/USD, 4-часовни свеќи, LONG и SHORT. Моментумот на 10 свеќи го преминува нулата во насока на EMA200. Влез на отворање на следната свеќа, стоп 1,5×ATR, цел 3× ризикот, најмногу 100 свеќи. Побарано: мал стоп, голема цел и чести сигнали (околу 1 неделно по пазар).</p>
   <p class="mute" style="margin-bottom:12px"><b>Слаб доказ:</b> од 104 комбинации (26 познати стратегии) само 4 беа позитивни на тренинг, скриени 30% и двојни провизии. Оваа: 17 пазари, ~30% погодоци, +0,08R просек по трговија, скриени +84R (двојни провизии +37R), 12 од 17 пазари во плус. Истата идеја ја даваат RSI50, MACD и Ичимоку над EMA200, па тоа не се независни докази. Со ~30% погодоци очекувај долги серии загуби.</p>
   <div class="stats" id="rcstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
@@ -373,20 +412,20 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="rchist"></tbody></table></div>
   <p class="mute" id="rcupd" style="margin-top:10px;font-size:13px"></p>
-</section>
+</details></section>
 <section class="bt" id="versions">
-  <h2>Дневник на верзии</h2>
+  <details><summary><h2>Дневник на верзии</h2></summary>
   <p class="mute" style="margin-bottom:12px">Секоја промена на правилата се запишува тука: што, зошто и каков доказ има. Правило: по секоја промена чекаме 3–4 недели пред следната, за да знаеме што направило ефект.</p>
   <div id="verlist"></div>
-</section>
+</details></section>
 
 <section class="bt" id="ledger">
-  <h2>Дневник на идеи</h2>
+  <details><summary><h2>Дневник на идеи</h2></summary>
   <p class="mute" style="margin-bottom:12px">Четири идеи се тестираат на секоја коина и рамка. Секоја мртва идеја се запишува со причина и не се тестира повторно 7 дена. Дневникот се чува во овој прелистувач.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Идеја</th><th>Статус</th><th>Скриени 30%</th><th>Зошто</th></tr></thead><tbody id="ltab"></tbody></table></div>
   <p class="mute" id="lsum" style="margin-top:12px"></p>
   <button class="ghost" id="lclear">Избриши дневник</button>
-</section>
+</details></section>
 
 <style>
 footer{font-size:13px;padding:0 0 40px}
@@ -849,6 +888,25 @@ loadAI();setInterval(loadAI,300000);
   }catch(e){$('verlist').innerHTML='<div class="mute">Дневникот се гледа на објавената страница.</div>'}
 })();
 }
+
+/* ---------- преглед по делови + отворање на блок од врска ---------- */
+(function(){
+  const PARTS=[['📈 Пулс (главна)','botstats','state.json'],['🔵 Милош','milos','milos-state.json','нови сигнали исклучени'],['🟣 Пробив акции','breakout','breakout-state.json'],['🟠 Опсег акции','orb','orb-state.json','нови сигнали исклучени'],['🟤 3 EMA крипто','ema3','ema3-state.json'],['🧩 4 парчиња','smc','smc-state.json'],['💱 Форекс 3 EMA','forex','forex-state.json'],['🟡 Злато SAR','sar','sar-state.json'],['⚪ RSI2 акции','rsi2','rsi2-state.json'],['🟠 Злато Пулс-тренд','goldtrend','goldtrend-state.json'],['🔗 LINK Боленџер','linkbb','linkbb-state.json'],['💶 EUR/USD RSI','eurusdrsi','eurusdrsi-state.json'],['🧭 Моментум EMA200','roc200','roc200-state.json'],['🤖 AI анализа','ai','ai-state.json','неактивно, нема OpenAI клуч']];
+  const f1=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(1).replace('.',',');
+  async function ov(){
+    const el=document.getElementById('ovlist');if(!el)return;
+    const rows=await Promise.all(PARTS.map(async([n,id,f,tag])=>{
+      try{const r=await fetch('bot/'+f,{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json(),H=S.history||[],O=(S.open||[]).length;
+        const sum=H.reduce((a,x)=>a+(x.rNet??x.r??0),0),w=H.filter(x=>(x.rNet??x.r)>0).length;
+        return `<a href="#${id}" data-open="${id}"><b>${n}</b><span class="r ${H.length?(sum>0?'up':sum<0?'dn':''):'mute'}">${H.length?f1(sum)+'R':'—'}</span><small>${H.length?`${H.length} затворени · ${Math.round(w/H.length*100)}% во плус`:'нема затворени'} · ${O} отворени${tag?' · '+tag:''}</small></a>`}
+      catch(e){return `<a href="#${id}" data-open="${id}"><b>${n}</b><span class="r mute">—</span><small>нема податоци</small></a>`}}));
+    el.innerHTML=rows.join('');
+  }
+  function openHash(){const id=location.hash.slice(1);if(!id)return;const t=document.getElementById(id);const d=t&&t.querySelector&&t.querySelector('details');if(d){d.open=true;setTimeout(()=>t.scrollIntoView(),50)}}
+  addEventListener('hashchange',openHash);
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){const t=document.getElementById(a.getAttribute('href').slice(1));const d=t&&t.querySelector&&t.querySelector('details');if(d)d.open=true}});
+  ov();setInterval(ov,300000);openHash();
+})();
 </script>
 </body>
 </html>
