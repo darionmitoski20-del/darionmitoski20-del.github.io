@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib';
 const KEY = process.env.TWELVEDATA_KEY;
 if (!KEY) { console.log('Нема TWELVEDATA_KEY.'); process.exit(1); }
 const JOBS = [ // [симбол, интервал, ms, страници од по 5000 свеќи]
-  ['XAU/USD', '15min', 9e5, 10], ['EUR/USD', '15min', 9e5, 10], ['XAU/USD', '5min', 3e5, 6], ['GBP/USD', '15min', 9e5, 6],
+  ['XAU/USD', '5min', 3e5, 30],
 ];
 const dir = new URL('./data/scalp/', import.meta.url); mkdirSync(dir, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
