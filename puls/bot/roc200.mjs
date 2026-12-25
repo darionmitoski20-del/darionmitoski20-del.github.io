@@ -1,6 +1,6 @@
 // Пулс · тринаесетти дел: „Моментум над EMA200“ (4 ч) на 10 крипто монети + злато + EUR/USD. Експеримент со слаб доказ.
 // Сигнал (затворена 4 ч свеќа): ROC(10) го преминува нулата во насока на EMA200 (цена над EMA200 → LONG, под → SHORT).
-// Влез на отворање на следната свеќа. Стоп 1,5×ATR, цел 3× ризикот, најмногу 100 свеќи. Состојба: roc200-state.json.
+// Влез на отворање на следната свеќа. Стоп 2,5×ATR, цел 4× ризикот, најмногу 100 свеќи (од 25.12: стабилно плато во мрежа од 256 комбинации). Состојба: roc200-state.json.
 // Тест: 17 пазари, 4 ч, со провизии; скриени 30% и двојни провизии позитивни. Истата идеја ја даваат и RSI50/MACD+EMA200/Ичимоку.
 import {readFileSync, writeFileSync} from 'node:fs';
 
@@ -51,7 +51,7 @@ for (const m of markets) {
 
   for (const o of S.open.filter(x => x.coin === m.sym)) {
     const i = k.findIndex(b => b.t === o.t); if (i < 0 || i + 1 >= n) continue;
-    const entry = k[i + 1].o, risk = 1.5 * o.atr, stop = entry - o.dir * risk, tgt = entry + o.dir * 3 * risk;
+    const entry = k[i + 1].o, risk = 2.5 * o.atr, stop = entry - o.dir * risk, tgt = entry + o.dir * 4 * risk;
     let res = null, exit = null, at = null;
     for (let j = i + 1; j < n; j++) { const b = k[j];
       if (o.dir === 1 ? b.l <= stop : b.h >= stop) { res = 'loss'; exit = stop; at = b.t; break; }
@@ -63,7 +63,7 @@ for (const m of markets) {
     S.history.push({coin: m.sym, dir: o.dir, entry, exit, r: +r.toFixed(2), rNet: +rNet.toFixed(2), pct: +pct.toFixed(2), res, openedAt: o.at, closedAt: Math.min(at + MS, Date.now())});
     S.history = S.history.slice(-400);
     const head = `${m.sym} · 4 ч · ${o.dir === 1 ? 'LONG' : 'SHORT'}`;
-    const line = res === 'win' ? `🎯 ${head}\nСтигна целта (3R): ${fmt(exit)} (${sign(pct)}%)` : res === 'loss' ? `🛑 ${head}\nГо фати стопот: ${fmt(exit)} (${sign(pct)}%)`
+    const line = res === 'win' ? `🎯 ${head}\nСтигна целта (4R): ${fmt(exit)} (${sign(pct)}%)` : res === 'loss' ? `🛑 ${head}\nГо фати стопот: ${fmt(exit)} (${sign(pct)}%)`
       : `⏰ ${head}\nИстече по ${MAXB} свеќи. Затворен на ${fmt(exit)} (${sign(pct)}%)`;
     await send(`${TAG}\n${line}\n${sign(r)}R · со провизии ${sign(rNet)}R\nВлез беше: ${fmt(entry)} · сигнал од ${when(o.t + MS)}\n\n${totals()}`); sent++;
   }
@@ -76,13 +76,13 @@ for (const m of markets) {
     const d = r0 > 0 && r1 <= 0 && c[i] > E[i] ? 1 : r0 < 0 && r1 >= 0 && c[i] < E[i] ? -1 : 0;
     if (!d) continue;
     if (S.open.some(o => o.coin === m.sym)) { console.log(`Моментум EMA200 ${m.sym}: веќе има отворен`); continue; }
-    const R = 1.5 * A[i], entry = b.c, stop = entry - d * R, tgt = entry + d * 3 * R, feeR = FEE * entry / R, long = d === 1;
+    const R = 2.5 * A[i], entry = b.c, stop = entry - d * R, tgt = entry + d * 4 * R, feeR = FEE * entry / R, long = d === 1;
     await send([TAG, `${long ? '🟢 LONG' : '🔴 SHORT'} · ${m.sym} · 4 ч`,
       `Влез: околу ${fmt(entry)} · вовлези на отворање на следната свеќа (🕒 ${when(b.t + MS)} њујоршко време)`, `📨 Испратено: ${when(Date.now())}`,
-      `Стоп: ${fmt(stop)} (${chg(entry, stop)}) · 1,5×ATR`, `Цел: ${fmt(tgt)} (${chg(entry, tgt)}) · 3× ризикот`,
-      `Ризик 1% од сметката · провизијата изнесува ${feeR.toFixed(2).replace('.', ',')}R · најмногу ${MAXB} свеќи (16 дена)`, '',
+      `Стоп: ${fmt(stop)} (${chg(entry, stop)}) · 2,5×ATR`, `Цел: ${fmt(tgt)} (${chg(entry, tgt)}) · 4× ризикот`,
+      `Ризик 0,25% од сметката по сигнал (има многу пазари истовремено) · провизијата изнесува ${feeR.toFixed(2).replace('.', ',')}R · најмногу ${MAXB} свеќи (16 дена)`, '',
       `Зошто: моментумот (10 свеќи) стана ${long ? 'позитивен' : 'негативен'}, а цената е ${long ? 'над' : 'под'} EMA200, односно во насока на долгорочниот тренд.`, '',
-      '⚠️ Експеримент со слаб доказ: тест на 17 пазари (4 ч, со провизии), ~30% погодоци, просек +0,08R по трговија, скриени 30% позитивни и со двојни провизии, 12 од 17 пазари во плус. Предноста е мала. Истата идеја ја даваат и RSI50, MACD и Ичимоку над EMA200 (не се независни докази). Очекувај серии загуби по ред.',
+      '⚠️ Експеримент: тест на 17 пазари (4 ч, со провизии): ~36% погодоци, просек +0,25R по трговија, 15 од 17 пазари во плус, скриени 30% +167R (двојни провизии +153R), плус во сите години 2024/2025/2026 (2026 е најсилната). Најголем пад −70R, серија до 19 загуби по ред. Истата идеја ја даваат и RSI50, MACD и Ичимоку над EMA200. Крипто пазарите се меѓусебно поврзани, па не се 17 независни докази.',
       SITE, 'Едукативна анализа, не финансиски совет.'].join('\n'));
     S.open.push({coin: m.sym, dir: d, atr: A[i], t: b.t, at: Date.now()}); sent++;
   }
