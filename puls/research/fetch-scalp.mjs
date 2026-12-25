@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib';
 const KEY = process.env.TWELVEDATA_KEY;
 if (!KEY) { console.log('Нема TWELVEDATA_KEY.'); process.exit(1); }
 const JOBS = [ // [симбол, интервал, ms, страници од по 5000 свеќи]
-  ['XAU/USD', '5min', 3e5, 30],
+  ['XAU/USD', '5min', 3e5, 28],
 ];
 const dir = new URL('./data/scalp/', import.meta.url); mkdirSync(dir, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -33,7 +33,7 @@ for (const [sym, iv, ms, pages] of JOBS) {
     if (!vals.length) break;
     let added = 0;
     for (const v of vals) { const t = Date.parse(v.datetime.replace(' ', 'T') + 'Z'); if (!map.has(t)) { map.set(t, [t, +v.open, +v.high, +v.low, +v.close]); added++; } }
-    const oldest = Math.min(...map.keys());
+    let oldest = Infinity; for (const t of map.keys()) if (t < oldest) oldest = t;
     console.log(`${sym} ${iv} страница ${p + 1}: +${added}, најстара ${fmt(oldest)}`);
     if (!added) break;
     end = fmt(oldest - 1000);
