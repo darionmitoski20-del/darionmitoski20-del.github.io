@@ -3,6 +3,7 @@
 // свеќи 4ч и 1д, индикатори, што велат Пулс и Милош, и свежи вести (пребарување на интернет).
 // За секоја коина: LONG / SHORT / ЧЕКАЈ со влез, стоп, цел и објаснување на македонски.
 // Неговите сигнали се следат до цел или стоп во ai-state.json, одделно од Пулс и Милош.
+import {sizeLine} from '../size.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators, verdict} from './logic.mjs';
 
@@ -185,6 +186,7 @@ for (const x of picked) {
     `Влез: $${fmt(x.entry)} · 🕒 ${when(at, false)}`,
     `📨 Испратено: ${when(Date.now())}`,
     `Стоп: $${fmt(x.stop)} (${chg(x.entry, x.stop)})`,
+    sizeLine(x.entry, x.stop),
     `Цел: $${fmt(x.tgt)} (${chg(x.entry, x.tgt)}) · ризик / добивка 1 : ${x.rr.toFixed(1).replace('.', ',')}`,
     '',
     `Зошто: ${x.reason}`,

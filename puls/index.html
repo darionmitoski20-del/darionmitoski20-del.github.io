@@ -92,7 +92,7 @@ details[open]>summary{margin-bottom:14px}
 .inval{font-size:14px;border-top:1px solid var(--line);padding-top:14px}
 </style>
 <nav class="partsnav" aria-label="Делови"><div class="wrap navin">
-<a href="#overview">📋 Преглед</a><a href="#botstats">📈 Пулс</a><a href="#milos">🔵 Милош</a><a href="#breakout">🟣 Пробив</a><a href="#orb">🟠 Опсег</a><a href="#ema3">🟤 3 EMA</a><a href="#smc">🧩 4 парчиња</a><a href="#forex">💱 Форекс</a><a href="#sar">🟡 Злато SAR</a><a href="#rsi2">⚪ RSI2</a><a href="#goldtrend">🟠 Злато</a><a href="#linkbb">🔗 LINK</a><a href="#eurusdrsi">💶 EUR/USD</a><a href="#roc200">🧭 Моментум</a><a href="#goldbo">🥇 Злато 15 мин</a><a href="#orbfade">🪤 Лажен пробив</a><a href="#emavwap">〰️ 9 EMA × VWAP</a><a href="#ai">🤖 AI</a><a href="#versions">🧾 Верзии</a>
+<a href="#overview">📋 Преглед</a><a href="#sizer">📐 Големина</a><a href="#botstats">📈 Пулс</a><a href="#milos">🔵 Милош</a><a href="#breakout">🟣 Пробив</a><a href="#orb">🟠 Опсег</a><a href="#ema3">🟤 3 EMA</a><a href="#smc">🧩 4 парчиња</a><a href="#forex">💱 Форекс</a><a href="#sar">🟡 Злато SAR</a><a href="#rsi2">⚪ RSI2</a><a href="#goldtrend">🟠 Злато</a><a href="#linkbb">🔗 LINK</a><a href="#eurusdrsi">💶 EUR/USD</a><a href="#roc200">🧭 Моментум</a><a href="#goldbo">🥇 Злато 15 мин</a><a href="#orbfade">🪤 Лажен пробив</a><a href="#emavwap">〰️ 9 EMA × VWAP</a><a href="#ai">🤖 AI</a><a href="#versions">🧾 Верзии</a>
 </div></nav>
 <main class="wrap">
 <section class="hero">
@@ -171,6 +171,29 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <div class="ov" id="ovlist"><span class="mute">Се вчитува…</span></div>
 </section>
 
+<style>
+.szin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+@media(max-width:600px){.szin{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.szin label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.szin input{width:100%;font:16px Inter;color:var(--ink);background:#120a16;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.szin input:focus-visible{outline:2px solid var(--rose)}
+.szwarn{padding:12px 14px;border-radius:14px;background:rgba(255,107,107,.12);margin-bottom:16px!important}
+</style>
+<section class="bt" id="sizer">
+  <h2>Отворени сигнали и големина</h2>
+  <p class="mute" style="margin-bottom:16px">Сите делови на едно место. Позицијата е пресметана така што, ако цената го фати стопот, го губиш само избраниот ризик. Бројките се чуваат само во твојот прелистувач.</p>
+  <div class="szin">
+    <label>Сметка ($)<input type="number" id="sz-acc" min="1" step="100" inputmode="decimal"></label>
+    <label>Ризик по сигнал (%)<input type="number" id="sz-risk" min="0.05" max="5" step="0.05" inputmode="decimal"></label>
+    <label>Макс. вкупен ризик (%)<input type="number" id="sz-tot" min="0.5" max="50" step="0.5" inputmode="decimal"></label>
+  </div>
+  <div class="stats" id="szstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
+  <p class="szwarn" id="szwarn" hidden></p>
+  <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600" id="szsum">Сите отворени сигнали</summary>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Дел</th><th>Влез</th><th>Стоп</th><th>Позиција</th><th>Ако фати стоп</th><th>Отворен</th></tr></thead><tbody id="szopen"></tbody></table></div></details>
+  <p class="mute" style="margin-top:12px;font-size:13px">Не влегувај во стар сигнал: пресметката важи за цената на влезот кога сигналот е пратен. Моментум и Злато 15 мин се со најмногу 0,25% ризик бидејќи даваат многу сигнали. Без leverage позицијата е најмногу 100% од сметката. При скок на цената загубата може да биде поголема од планираната. Едукативна анализа, не финансиски совет.</p>
+</section>
+
 <section class="bt" id="oos">
   <details><summary><h2>Тест на скриени податоци <span id="oosb"></span></h2></summary>
   <p class="mute" style="margin-bottom:16px">Стратегијата се гради на првите 70% од свеќите. Последните 30% се скриени и на нив се тестира, со двојни трошоци (0,4% по трејд наместо 0,2%). Ако заработува само на старите податоци, таа е „пренаучена“ и ја отфрламе.</p>
@@ -245,11 +268,11 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 <section class="bt" id="breakout">
   <details><summary><h2>🟣 Пробив на акции <span class="badge b-mid">Експеримент</span></h2></summary>
   <p class="mute" style="margin-bottom:12px">Само за акции (AAPL, NVDA, TSLA, MSFT, SPY), само LONG, дневна рамка. Сигнал кога денот затвора над највисокиот врв од последните 10 дена, над 200-дневниот просек и трендот е силен (ADX ≥ 20). Стоп 2×ATR, цел 3× ризикот, најмногу 30 дена. Исходите стигаат во Telegram.</p>
-  <div class="stats" id="bstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
+  <div class="stats" id="bkstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
-  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Стоп</th><th>Цел</th><th>Од</th></tr></thead><tbody id="bopen"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Стоп</th><th>Цел</th><th>Од</th></tr></thead><tbody id="bkopen"></tbody></table></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
-  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="bhist"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="bkhist"></tbody></table></div>
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Тест во минатото (5 акции, околу 4 години, со провизии)</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Варијанта</th><th>Трејдови</th><th>Погодок</th><th>Со провизии</th><th>Скриени 30%</th></tr></thead><tbody>
     <tr><td>Пробив, LONG + SHORT</td><td>85</td><td>42%</td><td class="up">+25,0R</td><td class="dn">−7R (2× пров.)</td></tr>
@@ -259,7 +282,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     <tr><td>Враќање кон EMA20 во тренд</td><td>30</td><td>30%</td><td class="dn">−6R</td><td class="dn">−1R</td></tr>
     <tr><td>Стисок на волатилност</td><td>63</td><td>35%</td><td class="dn">−1R</td><td class="dn">−19R</td></tr>
   </tbody></table></div>
-  <p class="mute" id="bupd" style="margin-top:12px;font-size:13px">Внимание: само 69 сигнали (околу 2 месечно) и акциите растеа во тој период, па доказот е слаб. Скриените 30% се само 21 сигнал.</p>
+  <p class="mute" id="bkupd" style="margin-top:12px;font-size:13px">Внимание: само 69 сигнали (околу 2 месечно) и акциите растеа во тој период, па доказот е слаб. Скриените 30% се само 21 сигнал.</p>
 </details></section>
 
 <section class="bt" id="orb">
@@ -736,12 +759,12 @@ async function loadBreakout(){
   try{
     const r=await fetch('bot/breakout-state.json',{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();
     const H=S.history||[],O=S.open||[],w=H.filter(x=>x.res==='win').length,l=H.filter(x=>x.res==='loss').length,sum=H.reduce((a,x)=>a+(x.rNet??x.r),0);
-    $('bstats').innerHTML=[[H.length?Math.round(w/H.length*100)+'%':'—','погодоци'],[sg(sum)+'R','вкупно, со провизии'],[`${w} / ${l}`,'погодоци / стопови'],[O.length,'отворени сега']].map(([a,b])=>`<div><div class="big">${esc(a)}</div><div>${b}</div></div>`).join('');
-    $('bopen').innerHTML=O.length?O.map(o=>`<tr><td><b>${esc(o.coin)}</b> <span class="up">LONG</span></td><td>$${(+o.entry).toFixed(2)}</td><td>$${(+o.stop).toFixed(2)}</td><td>$${(+o.tgt).toFixed(2)}</td><td class="mute">${esc(dt(o.t))}</td></tr>`).join(''):'<tr><td class="mute">Нема отворени сигнали.</td></tr>';
+    $('bkstats').innerHTML=[[H.length?Math.round(w/H.length*100)+'%':'—','погодоци'],[sg(sum)+'R','вкупно, со провизии'],[`${w} / ${l}`,'погодоци / стопови'],[O.length,'отворени сега']].map(([a,b])=>`<div><div class="big">${esc(a)}</div><div>${b}</div></div>`).join('');
+    $('bkopen').innerHTML=O.length?O.map(o=>`<tr><td><b>${esc(o.coin)}</b> <span class="up">LONG</span></td><td>$${(+o.entry).toFixed(2)}</td><td>$${(+o.stop).toFixed(2)}</td><td>$${(+o.tgt).toFixed(2)}</td><td class="mute">${esc(dt(o.t))}</td></tr>`).join(''):'<tr><td class="mute">Нема отворени сигнали.</td></tr>';
     const R={win:['🎯 Цел','up'],loss:['🛑 Стоп','dn'],expired:['⏰ Истечен','wt']};
-    $('bhist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td><b>${esc(h.coin)}</b> LONG</td><td class="${(R[h.res]||R.expired)[1]}">${(R[h.res]||R.expired)[0]}</td><td>${sg(+h.pct)}%</td><td>${sg(+(h.rNet??h.r))}R</td><td class="mute">${esc(dt(h.closedAt))}</td></tr>`).join(''):'<tr><td class="mute">Уште нема затворени сигнали.</td></tr>';
-    if(S.updated)$('bupd').textContent='Ботот последен пат провери: '+dt(S.updated)+'. Само 69 сигнали во тестот и акциите растеа, па доказот е слаб.';
-  }catch(e){$('bstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
+    $('bkhist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td><b>${esc(h.coin)}</b> LONG</td><td class="${(R[h.res]||R.expired)[1]}">${(R[h.res]||R.expired)[0]}</td><td>${sg(+h.pct)}%</td><td>${sg(+(h.rNet??h.r))}R</td><td class="mute">${esc(dt(h.closedAt))}</td></tr>`).join(''):'<tr><td class="mute">Уште нема затворени сигнали.</td></tr>';
+    if(S.updated)$('bkupd').textContent='Ботот последен пат провери: '+dt(S.updated)+'. Само 69 сигнали во тестот и акциите растеа, па доказот е слаб.';
+  }catch(e){$('bkstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
 }
 loadBreakout();setInterval(loadBreakout,300000);
 async function loadOrb(){
@@ -981,6 +1004,38 @@ loadAI();setInterval(loadAI,300000);
       catch(e){return `<a href="#${id}" data-open="${id}"><b>${n}</b><span class="r mute">—</span><small>нема податоци</small></a>`}}));
     el.innerHTML=rows.join('');
   }
+  /* ---------- сите отворени сигнали + големина на позиција ---------- */
+  const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  const SZ=Object.assign({acc:1000,risk:1,tot:6},store.get('puls-size',{}));
+  const D={acc:1000,risk:1,tot:6},MX={acc:1e9,risk:5,tot:50};let OPEN=null,Z=null;
+  for(const k in D){if(!(SZ[k]>0&&SZ[k]<=MX[k]))SZ[k]=D[k];const el=$('sz-'+k);el.value=SZ[k];
+    el.addEventListener('change',()=>{const v=parseFloat(el.value);if(v>0&&v<=MX[k]){SZ[k]=v;store.set('puls-size',SZ)}el.value=SZ[k];drawSz()})}
+  const n1=(x,d=1)=>x.toFixed(d).replace('.',','),money=x=>'$'+x.toLocaleString('en-US',{maximumFractionDigits:x<100?2:0});
+  const px=p=>p>=1000?p.toFixed(2):(+p).toPrecision(5);
+  function drawSz(){
+    if(!OPEN||!Z)return;let pos=0,risk=0,L=0,cnt=0,wait=0;
+    const rows=OPEN.map(o=>{
+      const track=o.tag.includes('само следење'),d=o.dir===1?1:-1;if(!track)d===1?L++:0;
+      const stop=o.risk&&o.entry?o.entry-d*o.risk:o.stop,s=!track&&o.entry&&stop?Z.size(+o.entry,+stop,Z.partRisk(o.id,SZ.risk)):null;
+      if(!track){cnt++;if(s){pos+=s.pos;risk+=s.risk}else wait++}
+      const t=new Date(o.at||o.t),z=n=>String(n).padStart(2,'0');
+      return `<tr><td><b>${esc(o.coin)}</b> <span class="${d===1?'up':'dn'}">${d===1?'LONG':'SHORT'}</span></td><td>${esc(o.part)}</td><td>${o.entry?px(+o.entry):'на следното отворање'}</td><td>${stop?px(+stop):'—'}</td><td>${track?'само следење':s?`${money(s.pos/100*SZ.acc)} <span class="mute">(${Z.pc(s.pos)})</span>`:'—'}</td><td>${s?`−${money(s.risk/100*SZ.acc)} <span class="mute">(${Z.pc(s.risk)})</span>`:'—'}</td><td class="mute">${z(t.getDate())}.${z(t.getMonth()+1)} ${z(t.getHours())}:${z(t.getMinutes())}</td></tr>`});
+    $('szstats').innerHTML=[[cnt,'отворени сигнали'],[`${L} / ${cnt-L}`,'LONG / SHORT'],[n1(risk)+'%',`ризик ако сите фатат стоп (${money(risk/100*SZ.acc)})`],[Math.round(pos)+'%','од сметката во позиции']].map(([a,b])=>`<div><div class="big">${a}</div><div>${b}</div></div>`).join('');
+    $('szopen').innerHTML=rows.join('')||'<tr><td colspan="7" class="mute">Нема отворени сигнали.</td></tr>';
+    $('szsum').textContent=`Сите отворени сигнали (${OPEN.length})`;
+    const W=[];if(risk>SZ.tot+1e-9)W.push(`Вкупниот ризик е ${n1(risk)}%, над твојата граница од ${n1(SZ.tot)}%. Не ги земај сите сигнали или намали го ризикот по сигнал.`);
+    if(pos>100)W.push(`За сите заедно треба ${Math.round(pos)}% од сметката, односно не е можно без leverage.`);
+    if(wait)W.push(`${wait} без пресметка: уште нема цена на влез.`);
+    $('szwarn').hidden=!W.length;$('szwarn').textContent=W.length?'⚠️ '+W.join(' '):'';
+  }
+  async function loadSz(){
+    try{Z=Z||await import('./size.mjs');let ok=0;
+      const all=await Promise.all(PARTS.map(async([part,id,f,tag])=>{try{const r=await fetch('bot/'+f,{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();ok++;return(S.open||[]).map(o=>({...o,part,id,tag:tag||''}))}catch(e){return[]}}));
+      if(!ok)throw 0;OPEN=all.flat().sort((a,b)=>(b.at||b.t)-(a.at||a.t));drawSz();
+    }catch(e){if(!OPEN)$('szstats').innerHTML='<div><div class="big">—</div><div>Се гледа на објавената страница.</div></div>'}
+  }
+  loadSz();setInterval(loadSz,300000);
   function openHash(){const id=location.hash.slice(1);if(!id)return;const t=document.getElementById(id);const d=t&&t.querySelector&&t.querySelector('details');if(d){d.open=true;setTimeout(()=>t.scrollIntoView(),50)}}
   addEventListener('hashchange',openHash);
   document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){const t=document.getElementById(a.getAttribute('href').slice(1));const d=t&&t.querySelector&&t.querySelector('details');if(d)d.open=true}});

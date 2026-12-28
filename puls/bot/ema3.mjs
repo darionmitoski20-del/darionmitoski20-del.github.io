@@ -1,6 +1,7 @@
 // Пулс · петти дел: „3 EMA“ — класична TradingView стратегија (препишана од нула), крипто на 4 ч. Експеримент.
 // Сигнал: EMA9 ја пресекува EMA21 во насока на EMA55 (затворање над/под EMA55). LONG и SHORT.
 // Стоп 2×ATR, цел 3× ризикот, најмногу 60 свеќи (10 дена). Состојба: ema3-state.json.
+import {sizeLine} from '../size.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators} from './logic.mjs';
 
@@ -66,7 +67,7 @@ for (const coin of COINS) {
     if (S.open.some(o => o.coin === coin)) { console.log(`3 EMA ${coin}: веќе има отворен`); continue; }
     const R = 2 * A.a[i], entry = b.c, stop = entry - d * R, tgt = entry + d * 3 * R, feeR = FEE / (R / entry), long = d === 1;
     await send([TAG, `${long ? '🟢 LONG' : '🔴 SHORT'} · ${coin}/USDT · 4 ч`, `Влез: $${fmt(entry)} · 🕒 ${when(at)} (њујоршко време)`, `📨 Испратено: ${when(Date.now())}`,
-      `Стоп: $${fmt(stop)} (${chg(entry, stop)}) · 2×ATR`, `Цел: $${fmt(tgt)} (${chg(entry, tgt)}) · 3× ризикот`,
+      `Стоп: $${fmt(stop)} (${chg(entry, stop)}) · 2×ATR`, sizeLine(entry, stop), `Цел: $${fmt(tgt)} (${chg(entry, tgt)}) · 3× ризикот`,
       `Ризик / добивка 1 : 3 · провизијата изнесува ${feeR.toFixed(2).replace('.', ',')}R · најмногу 10 дена`, '',
       `Зошто: EMA9 го пресече EMA21 ${long ? 'нагоре' : 'надолу'}, а цената е ${long ? 'над' : 'под'} EMA55 ($${fmt(tr[i])}).`, `Не важи ако цената стигне до стопот $${fmt(stop)}.`, '',
       '⚠️ Слаб експеримент: во тестот (11 коини, 500 дена, со провизии) вкупно само +8R со пад до −74R. LONG −60R, SHORT +68R: добивката доаѓа од падот на пазарот, не од сигурно правило. Може да даде повеќе сигнали во иста насока истовремено.',

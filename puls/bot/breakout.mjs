@@ -2,6 +2,7 @@
 // Сигнал: дневна свеќа затвора над највисокиот врв од претходните 10 дена, над EMA200, ADX ≥ 20.
 // Стоп 2×ATR под влезот, цел 3× ризикот, најмногу 30 дена. Акции: AAPL, NVDA, TSLA, MSFT, SPY.
 // Посебна состојба (breakout-state.json) за да не се меша со другите делови.
+import {sizeLine} from '../size.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators} from './logic.mjs';
 import {STOCKS, loadStock} from './stocks.mjs';
@@ -81,6 +82,7 @@ for (const sym of STOCKS) {
       `Влез: околу $${fmt(entry)} (затворање на ${dstr(b.t)}) · вовлези на отворање следниот берзански ден`,
       `📨 Испратено: ${when(Date.now())}`,
       `Стоп: $${fmt(stop)} (${chg(entry, stop)}) · 2×ATR`,
+      sizeLine(entry, stop),
       `Цел: $${fmt(tgt)} (${chg(entry, tgt)}) · 3× ризикот`,
       `Ризик / добивка 1 : 3 · провизијата изнесува ${feeR.toFixed(2).replace('.', ',')}R · најмногу ${MAXBARS} дена`,
       '',

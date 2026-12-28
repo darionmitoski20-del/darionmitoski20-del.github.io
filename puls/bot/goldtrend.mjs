@@ -2,6 +2,7 @@
 // Сигнал (на затворена 4 ч свеќа): ADX ≥ 20, цена над/под EMA200, EMA20 над/под EMA50, MACD хистограмот го менува знакот, RSI > 50 / < 50.
 // Стоп 2×ATR, цел 3× ризикот, најмногу 60 свеќи. Податоците ги освежува sar.mjs (истиот фајл XAUUSD_4h.json).
 // Состојба: goldtrend-state.json. Тест: research/gold-results.txt.
+import {sizeLine} from '../size.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators} from './logic.mjs';
 
@@ -71,7 +72,7 @@ for (const i of [n - 2, n - 1]) {
   if (S.open.length) { console.log('Злато Пулс-тренд: веќе има отворен'); continue; }
   await send([TAG, `${long ? '🟢 LONG' : '🔴 SHORT'} · ${SYM} · 4 ч`,
     `Влез: околу ${fmt(entry)} (затворање на 4 ч свеќата) · вовлези на отворање на следната`, `📨 Испратено: ${when(Date.now())}`,
-    `Стоп: ${fmt(stop)} (${chg(entry, stop)}) · 2×ATR`, `Цел: ${fmt(tgt)} (${chg(entry, tgt)}) · 3× ризикот`,
+    `Стоп: ${fmt(stop)} (${chg(entry, stop)}) · 2×ATR`, sizeLine(entry, stop), `Цел: ${fmt(tgt)} (${chg(entry, tgt)}) · 3× ризикот`,
     `Ризик 1% од сметката · провизијата (spread) изнесува ${feeR.toFixed(2).replace('.', ',')}R · најмногу ${MAXB} свеќи (10 дена)`, '',
     `Зошто: ${long ? 'цената е над EMA200, EMA20 е над EMA50, MACD хистограмот стана позитивен, RSI е над 50 и трендот е силен (ADX ' + A.adx[i].toFixed(0) + ')' : 'цената е под EMA200, EMA20 е под EMA50, MACD хистограмот стана негативен, RSI е под 50 и трендот е силен (ADX ' + A.adx[i].toFixed(0) + ')'}.`, '',
     '⚠️ Експеримент: во тестот на злато 4 ч (2,7 години, со провизии) +30R на 52 трејдови, 40% погодок, LONG +14R и SHORT +16R, најголем пад −6R, скриени 30%: +15R (со двојни провизии +15R). Малку трејдови, а златото во тој период силно растеше. Со SAR-делот е иста облог на злато.',

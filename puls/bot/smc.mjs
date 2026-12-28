@@ -1,5 +1,6 @@
 // Пулс · шести дел: „4 парчиња“ (sweep + BOS + FVG + Фибоначи 0,618), крипто на 4 ч. Експеримент.
 // Логика: smc-logic.mjs (тестирана во research/smc-combo.mjs). Лимит налог на 0,618 од импулсот; стоп под фитилот; цел 2×.
+import {sizeLine} from '../size.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators} from './logic.mjs';
 import {swings, detect, WAIT, HOLD} from './smc-logic.mjs';
@@ -84,6 +85,7 @@ for (const coin of COINS) {
     `Лимит влез: $${fmt(g.entry)} (Фибоначи 0,618 од импулсот) · важи ${WAIT} свеќи (≈ ${WAIT * 4 / 24 | 0} дена)`,
     `🕒 Сигнал: ${when(at)} (њујоршко време) · 📨 Испратено: ${when(Date.now())}`,
     `Стоп: $${fmt(g.stop)} (${chg(g.entry, g.stop)}) · ${long ? 'под' : 'над'} фитилот на sweep`,
+    sizeLine(g.entry, g.stop),
     `Цел: $${fmt(g.tgt)} (${chg(g.entry, g.tgt)}) · 2× ризикот · најмногу ${HOLD} свеќи (8 дена) откако ќе се исполни`,
     `Провизијата изнесува ${(FEE / (g.risk / g.entry)).toFixed(2).replace('.', ',')}R`, '',
     `Зошто (сите 4 парчиња): 1) цената го собори ${long ? 'претходното дно' : 'претходниот врв'} $${fmt(g.lvl)} со фитил и затвори назад; 2) затвори ${long ? 'над' : 'под'} претходната структура $${fmt(g.opp)}; 3) остави празнина (FVG); 4) чекаме враќање до 0,618.`,

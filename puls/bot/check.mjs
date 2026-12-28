@@ -1,6 +1,7 @@
 // Пулс · Telegram бот
 // Секои 15 минути (GitHub Actions) ги проверува 11-те коини и 5 акции на 4 рамки
 // и праќа порака само за НОВ сигнал што го поминал тестот на скриени податоци.
+import {sizeLine} from '../size.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators, verdict, IDEAS, sim, stats, judge, SPLIT, FEE} from './logic.mjs';
 import {pauseStep, PAUSE_R, PAUSE_DAYS} from './pause.mjs';
@@ -70,6 +71,7 @@ function message(coin, tfName, v, so, hs, at) {
     `📨 Испратено: ${when(Date.now())}`,
     `Влезот важи до: $${fmt(entry + (t1 - entry) / 6)} (ако цената веќе отишла подалеку, прескокни го)`,
     `Стоп: $${fmt(stop)} (${chg(entry, stop)})`,
+    sizeLine(entry, stop),
     `Цел: $${fmt(t1)} (${chg(entry, t1)}) · ризик / добивка 1 : 3`,
     `Во минатото: погодок ${Math.round(hs.wr)}%, вкупно ${hs.sum >= 0 ? '+' : ''}${hs.sum.toFixed(1)}R (${hs.n} сигнали на ${coin} ${tfName}, со провизии)`,
     '',

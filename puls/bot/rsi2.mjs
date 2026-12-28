@@ -2,6 +2,7 @@
 // Сигнал: затвора над 200-дневниот просек и RSI(2) < 10 → влез на отворање следниот ден.
 // Излез: затвора над 5-дневниот просек, или стоп 3×ATR, или најмногу 10 дена. Акции: AAPL, NVDA, TSLA, MSFT, SPY.
 // Посебна состојба (rsi2-state.json).
+import {sizeLine} from '../size.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators} from './logic.mjs';
 const sma5 = (k, j) => { let s = 0; for (let x = j - 4; x <= j; x++) s += k[x].c; return s / 5; };
@@ -86,6 +87,7 @@ for (const sym of STOCKS) {
       `Влез: на отворање на следниот берзански ден (затворањето на ${dstr(b.t)} беше $${fmt(b.c)})`,
       `📨 Испратено: ${when(Date.now())}`,
       `Стоп: околу $${fmt(stop)} (${chg(b.c, stop)}) · 3×ATR под влезот`,
+      sizeLine(b.c, stop),
       `Излез: кога дневната свеќа ќе затвори над 5-дневниот просек (сега $${fmt(tgt5)}), најмногу ${MAXBARS} дена. Нема фиксна цел.`,
       '',
       `Зошто: акцијата е над 200-дневниот просек (тренд нагоре), но RSI(2) е ${rs.toFixed(1).replace('.', ',')}, односно силно распродадена за 2 дена. Историски се враќа брзо.`,

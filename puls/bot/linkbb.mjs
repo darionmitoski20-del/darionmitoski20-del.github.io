@@ -1,6 +1,7 @@
 // Пулс · единаесетти дел: LINK, Боленџер 2σ враќање (4 ч). Силен експеримент со слаб доказ.
 // Сигнал: затворање под долната лента (SMA20 − 2σ) → LONG; над горната (SMA20 + 2σ) → SHORT. Влез на отворање следна свеќа.
 // Стоп 2×ATR, цел 1,5×ATR (0,75R), најмногу 30 свеќи. Состојба: linkbb-state.json. Тест: research/freq50-results.txt, freq50-check-results.txt.
+import {sizeLine} from '../size.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {indicators} from './logic.mjs';
 
@@ -72,7 +73,7 @@ for (const coin of COINS) {
     if (S.open.some(o => o.coin === coin)) { console.log(`LINK Боленџер ${coin}: веќе има отворен`); continue; }
     const R = 2 * A.a[i], entry = b.c, stop = entry - d * R, tgt = entry + d * 1.5 * A.a[i], feeR = FEE / (R / entry), long = d === 1;
     await send([TAG, `${long ? '🟢 LONG' : '🔴 SHORT'} · ${coin}/USDT · 4 ч`, `Влез: околу $${fmt(entry)} · вовлези на отворање на следната свеќа (🕒 ${when(at)} њујоршко време)`, `📨 Испратено: ${when(Date.now())}`,
-      `Стоп: $${fmt(stop)} (${chg(entry, stop)}) · 2×ATR`, `Цел: $${fmt(tgt)} (${chg(entry, tgt)}) · 1,5×ATR (0,75× ризикот)`,
+      `Стоп: $${fmt(stop)} (${chg(entry, stop)}) · 2×ATR`, sizeLine(entry, stop), `Цел: $${fmt(tgt)} (${chg(entry, tgt)}) · 1,5×ATR (0,75× ризикот)`,
       `Цел помала од стопот: по тестот ~60% погодок, но една загуба носи −1R, а добивка само +0,75R. Провизијата изнесува ${feeR.toFixed(2).replace('.', ',')}R · најмногу 5 дена`, '',
       `Зошто: цената затвори ${long ? 'под долната' : 'над горната'} Боленџер лента (2σ), односно е растегната ${long ? 'надолу' : 'нагоре'} од просекот и обично се враќа.`,
       '⚠️ Силен експеримент со слаб доказ: тестот на LINK (4 ч, 500 дена, со провизии) 149 трговии, 62% погодок, +8R, скриени +3R. Но истото правило на другите 10 коини губи (вкупно −146R), па LINK е најверојатно случајност од пребарувањето.',

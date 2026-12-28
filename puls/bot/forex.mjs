@@ -2,6 +2,7 @@
 // Парови: EUR/USD, GBP/USD, USD/JPY, AUD/USD, USD/CAD, XAU/USD (Twelve Data, бесплатен план).
 // Сигнал: EMA9 ја пресекува EMA21 во насока на EMA55 (затворање над/под EMA55). LONG и SHORT.
 // Стоп 2×ATR, цел 3× ризикот, најмногу 30 дена. Состојба: forex-state.json. Тест: research/forex-test.mjs.
+import {sizeLine} from '../size.mjs';
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {indicators} from './logic.mjs';
 
@@ -87,7 +88,7 @@ for (const sym of PAIRS) {
     const R = 2 * A.a[i], entry = b.c, stop = entry - d * R, tgt = entry + d * 3 * R, feeR = FEE(sym) / (R / entry), long = d === 1;
     await send([TAG, `${long ? '🟢 LONG' : '🔴 SHORT'} · ${sym} · дневен`,
       `Влез: околу ${fmt(sym, entry)} (затворање на ${dstr(b.t)}) · вовлези на отворање на следната дневна свеќа`, `📨 Испратено: ${when(Date.now())}`,
-      `Стоп: ${fmt(sym, stop)} (${chg(entry, stop)}) · 2×ATR`, `Цел: ${fmt(sym, tgt)} (${chg(entry, tgt)}) · 3× ризикот`,
+      `Стоп: ${fmt(sym, stop)} (${chg(entry, stop)}) · 2×ATR`, sizeLine(entry, stop), `Цел: ${fmt(sym, tgt)} (${chg(entry, tgt)}) · 3× ризикот`,
       `Ризик / добивка 1 : 3 · провизијата (spread) изнесува ${feeR.toFixed(2).replace('.', ',')}R · најмногу ${MAXBARS} дена`, '',
       `Зошто: EMA9 го пресече EMA21 ${long ? 'нагоре' : 'надолу'}, а цената е ${long ? 'над' : 'под'} EMA55 (${fmt(sym, e55[i])}).`, `Не важи ако цената стигне до стопот ${fmt(sym, stop)}.`, '',
       '⚠️ Експеримент: во тестот (5 пара + злато, 18 години дневни податоци, со провизии) +50,8R на 557 трејдови, скриени 30%: +45,5R, најголем пад −29,7R, и LONG и SHORT во плус. Но на други 7 пара истото правило беше −26R (на скриените 30% околу нула), па доказот е послаб отколку што изгледа. Сигнали има ретко (околу 2–3 месечно) и има серии на загуби.',

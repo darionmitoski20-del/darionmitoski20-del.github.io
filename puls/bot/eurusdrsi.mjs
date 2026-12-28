@@ -1,6 +1,7 @@
 // Пулс · дванаесетти дел: EUR/USD, RSI враќање (4 ч). Експеримент.
 // Сигнал (на затворена 4 ч свеќа): RSI(14) < 25 → LONG, RSI(14) > 75 → SHORT. Влез на отворање на следната свеќа.
 // Стоп 1,5×ATR, цел 1,5×ATR (1R), најмногу 60 свеќи. Состојба: eurusdrsi-state.json. Тест: research/eurusd-results.txt.
+import {sizeLine} from '../size.mjs';
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {indicators} from './logic.mjs';
 
@@ -86,7 +87,7 @@ for (const i of [n - 2, n - 1]) {
   if (S.open.length) { console.log('EUR/USD RSI: веќе има отворен'); continue; }
   await send([TAG, `${long ? '🟢 LONG' : '🔴 SHORT'} · ${SYM} · 4 ч`,
     `Влез: околу ${fmt(entry)} (затворање на 4 ч свеќата) · вовлези на отворање на следната`, `📨 Испратено: ${when(Date.now())}`,
-    `Стоп: ${fmt(stop)} (${chg(entry, stop)}) · 1,5×ATR`, `Цел: ${fmt(tgt)} (${chg(entry, tgt)}) · 1× ризикот (1,5×ATR)`,
+    `Стоп: ${fmt(stop)} (${chg(entry, stop)}) · 1,5×ATR`, sizeLine(entry, stop), `Цел: ${fmt(tgt)} (${chg(entry, tgt)}) · 1× ризикот (1,5×ATR)`,
     `Ризик 1% од сметката · провизијата (spread) изнесува ${feeR.toFixed(2).replace('.', ',')}R · најмногу ${MAXB} свеќи (10 дена)`, '',
     `Зошто: RSI(14) е ${A.r[i].toFixed(1).replace('.', ',')}, односно ${long ? 'силно распродадена (под 25)' : 'силно прекупена (над 75)'} на 4 ч. Историски EUR/USD често се враќа кон просекот.`, '',
     '⚠️ Експеримент со слаб доказ: тест на EUR/USD 4 ч (2,7 години, со провизии): 70 трговии, ~60% погодок, +12R вкупно (скриени 30%: +6R). Само околу 5 од 20 проверени комбинации на стоп/цел се плус, добивките се мали, а LONG и SHORT не се еднакви. Околу 1 сигнал на две недели.',
