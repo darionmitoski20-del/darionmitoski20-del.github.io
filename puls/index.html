@@ -92,7 +92,7 @@ details[open]>summary{margin-bottom:14px}
 .inval{font-size:14px;border-top:1px solid var(--line);padding-top:14px}
 </style>
 <nav class="partsnav" aria-label="Делови"><div class="wrap navin">
-<a href="#overview">📋 Преглед</a><a href="#botstats">📈 Пулс</a><a href="#milos">🔵 Милош</a><a href="#breakout">🟣 Пробив</a><a href="#orb">🟠 Опсег</a><a href="#ema3">🟤 3 EMA</a><a href="#smc">🧩 4 парчиња</a><a href="#forex">💱 Форекс</a><a href="#sar">🟡 Злато SAR</a><a href="#rsi2">⚪ RSI2</a><a href="#goldtrend">🟠 Злато</a><a href="#linkbb">🔗 LINK</a><a href="#eurusdrsi">💶 EUR/USD</a><a href="#roc200">🧭 Моментум</a><a href="#goldbo">🥇 Злато 15 мин</a><a href="#orbfade">🪤 Лажен пробив</a><a href="#ai">🤖 AI</a><a href="#versions">🧾 Верзии</a>
+<a href="#overview">📋 Преглед</a><a href="#botstats">📈 Пулс</a><a href="#milos">🔵 Милош</a><a href="#breakout">🟣 Пробив</a><a href="#orb">🟠 Опсег</a><a href="#ema3">🟤 3 EMA</a><a href="#smc">🧩 4 парчиња</a><a href="#forex">💱 Форекс</a><a href="#sar">🟡 Злато SAR</a><a href="#rsi2">⚪ RSI2</a><a href="#goldtrend">🟠 Злато</a><a href="#linkbb">🔗 LINK</a><a href="#eurusdrsi">💶 EUR/USD</a><a href="#roc200">🧭 Моментум</a><a href="#goldbo">🥇 Злато 15 мин</a><a href="#orbfade">🪤 Лажен пробив</a><a href="#emavwap">〰️ 9 EMA × VWAP</a><a href="#ai">🤖 AI</a><a href="#versions">🧾 Верзии</a>
 </div></nav>
 <main class="wrap">
 <section class="hero">
@@ -434,6 +434,17 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="ofhist"></tbody></table></div>
   <p class="mute" id="ofupd" style="margin-top:10px;font-size:13px"></p>
+</details></section>
+<section class="bt" id="emavwap">
+  <details><summary><h2>〰️ 9 EMA × VWAP QQQ <span class="badge b-mid">Негативен тест</span></h2></summary>
+  <p class="mute" style="margin-bottom:12px">QQQ (Nasdaq 100), 3-минутни свеќи, LONG и SHORT. Кога 9 EMA ќе ја пресече дневната VWAP и свеќа ќе затвори од истата страна (под двете → SHORT, над двете → LONG), ботот праќа сигнал. Излез кога свеќа ќе затвори од другата страна на 9 EMA, најдоцна во 16:00. Во рилсот не видовме стоп, па додадовме заштитен стоп од 0,3% (тоа е 1R). Нема нови сигнали по 15:30. Една позиција одеднаш, околу 2 сигнали дневно. Ботот проверува на 15 минути, па влезот и излезот се по цената во моментот на пораката.</p>
+  <p class="mute" style="margin-bottom:12px"><b>Доказ (негативен):</b> тест со истата логика и доцнење како ботот, со трошоци од 0,02%. QQQ август 2024 – август 2026: 1.017 трејдови, 37% во плус, просек −0,09R (интервал −0,14…−0,03), вкупно −87R, секоја година во минус. SPY 2016 – април 2026: 5.525 трејдови, просек −0,06R, вкупно −358R, секоја година во минус. Без трошоци резултатот е околу нула, значи нема предност. Рилсот (@tqe_fifi_trades) тврди „$90K за 4 дена“, но покажува само 4 трговски дена. <b>Ограничување:</b> тестирани се акции, не опции како во рилсот. Додадено на барање, само за следење. Не тргувај со вистински пари врз ова.</p>
+  <div class="stats" id="evstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Отворени сигнали</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Влез</th><th>Стоп</th><th>Цел</th></tr></thead><tbody id="evopen"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="evhist"></tbody></table></div>
+  <p class="mute" id="evupd" style="margin-top:10px;font-size:13px"></p>
 </details></section>
 <section class="bt" id="versions">
   <details><summary><h2>Дневник на верзии</h2></summary>
@@ -872,6 +883,20 @@ async function loadOf(){
   }catch(e){$('ofstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
 }
 loadOf();setInterval(loadOf,300000);
+async function loadEv(){
+  const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
+  const sg=x=>(x>=0?'+':'')+x.toFixed(1);
+  try{
+    const r=await fetch('bot/emavwap-state.json',{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();
+    const H=S.history||[],O=S.open||[],w=H.filter(x=>(x.rNet??x.r)>0).length,l=H.length-w,sum=H.reduce((a,x)=>a+(x.rNet??x.r),0);
+    $('evstats').innerHTML=[[H.length?Math.round(w/H.length*100)+'%':'—','во плус'],[sg(sum)+'R','вкупно, со провизии'],[`${w} / ${l}`,'плус / минус'],[O.length,'отворени сега']].map(([a,b])=>`<div><div class="big">${a}</div><div>${b}</div></div>`).join('');
+    $('evopen').innerHTML=O.length?O.map(o=>`<tr><td>${o.coin||''} <span class="${o.dir===1?'up':'dn'}">${o.dir===1?'LONG':'SHORT'}</span></td><td>${o.entry?(+o.entry).toFixed(2):'на следното отворање'}</td><td>${o.stop?(+o.stop).toFixed(2):'—'}</td><td>${o.tgt?(+o.tgt).toFixed(2):'EMA излез'}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">Нема отворени сигнали.</td></tr>';
+    const R={win:['✅ Излез во плус','up'],loss:['❌ Излез во минус','dn'],expired:['⏰ Крај на ден','wt']};
+    $('evhist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td>${h.coin||''} ${h.dir===1?'LONG':'SHORT'}</td><td class="${(R[h.res]||R.expired)[1]}">${(R[h.res]||R.expired)[0]}</td><td>${sg(+h.pct)}%</td><td>${sg(+(h.rNet??h.r))}R</td><td>${dt(h.closedAt)}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">Сè уште нема затворени сигнали.</td></tr>';
+    if(S.updated)$('evupd').textContent='Ботот последен пат провери: '+dt(S.updated)+'.';
+  }catch(e){$('evstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
+}
+loadEv();setInterval(loadEv,300000);
 async function loadEu(){
   const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
   const sg=x=>(x>=0?'+':'')+x.toFixed(1);
@@ -941,7 +966,7 @@ loadAI();setInterval(loadAI,300000);
 
 /* ---------- преглед по делови + отворање на блок од врска ---------- */
 (function(){
-  const PARTS=[['📈 Пулс (главна)','botstats','state.json'],['🔵 Милош','milos','milos-state.json','нови сигнали исклучени'],['🟣 Пробив акции','breakout','breakout-state.json'],['🟠 Опсег акции','orb','orb-state.json','нови сигнали исклучени'],['🟤 3 EMA крипто','ema3','ema3-state.json'],['🧩 4 парчиња','smc','smc-state.json'],['💱 Форекс 3 EMA','forex','forex-state.json'],['🟡 Злато SAR','sar','sar-state.json'],['⚪ RSI2 акции','rsi2','rsi2-state.json'],['🟠 Злато Пулс-тренд','goldtrend','goldtrend-state.json'],['🔗 LINK Боленџер','linkbb','linkbb-state.json'],['💶 EUR/USD RSI','eurusdrsi','eurusdrsi-state.json'],['🧭 Моментум EMA200','roc200','roc200-state.json'],['🥇 Злато пробив 15 мин','goldbo','goldbo-state.json'],['🪤 Лажен пробив QQQ','orbfade','orbfade-state.json','негативен тест, само следење'],['🤖 AI анализа','ai','ai-state.json','неактивно, нема OpenAI клуч']];
+  const PARTS=[['📈 Пулс (главна)','botstats','state.json'],['🔵 Милош','milos','milos-state.json','нови сигнали исклучени'],['🟣 Пробив акции','breakout','breakout-state.json'],['🟠 Опсег акции','orb','orb-state.json','нови сигнали исклучени'],['🟤 3 EMA крипто','ema3','ema3-state.json'],['🧩 4 парчиња','smc','smc-state.json'],['💱 Форекс 3 EMA','forex','forex-state.json'],['🟡 Злато SAR','sar','sar-state.json'],['⚪ RSI2 акции','rsi2','rsi2-state.json'],['🟠 Злато Пулс-тренд','goldtrend','goldtrend-state.json'],['🔗 LINK Боленџер','linkbb','linkbb-state.json'],['💶 EUR/USD RSI','eurusdrsi','eurusdrsi-state.json'],['🧭 Моментум EMA200','roc200','roc200-state.json'],['🥇 Злато пробив 15 мин','goldbo','goldbo-state.json'],['🪤 Лажен пробив QQQ','orbfade','orbfade-state.json','негативен тест, само следење'],['〰️ 9 EMA × VWAP QQQ','emavwap','emavwap-state.json','негативен тест, само следење'],['🤖 AI анализа','ai','ai-state.json','неактивно, нема OpenAI клуч']];
   const f1=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(1).replace('.',',');
   async function ov(){
     const el=document.getElementById('ovlist');if(!el)return;

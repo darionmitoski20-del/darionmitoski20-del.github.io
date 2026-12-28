@@ -44,6 +44,16 @@ jobs:
           TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
           TEST: ${{ github.event.inputs.test }}
           NODE_OPTIONS: --dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=2000
+      - name: 9 EMA × VWAP QQQ (седумнаесетти дел)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node puls/bot/emavwap.mjs
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
+          TEST: ${{ github.event.inputs.test }}
+          NODE_OPTIONS: --dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=2000
       - name: Втор дел — стратегијата на Милош
         continue-on-error: true
         run: node puls/bot/milos.mjs
@@ -186,5 +196,5 @@ jobs:
         run: |
           git config user.name "puls-bot"
           git config user.email "puls-bot@users.noreply.github.com"
-          git add puls/bot/state.json puls/bot/milos-state.json puls/bot/ai-state.json puls/bot/weekly-state.json puls/bot/breakout-state.json puls/bot/orb-state.json puls/bot/ema3-state.json puls/bot/smc-state.json puls/bot/forex-state.json puls/bot/rsi2-state.json puls/bot/goldtrend-state.json puls/bot/linkbb-state.json puls/bot/eurusdrsi-state.json puls/bot/roc200-state.json puls/bot/goldbo-state.json puls/bot/orbfade-state.json puls/bot/sar-state.json puls/bot/etfpb-state.json puls/data
+          git add puls/bot/state.json puls/bot/milos-state.json puls/bot/ai-state.json puls/bot/weekly-state.json puls/bot/breakout-state.json puls/bot/orb-state.json puls/bot/ema3-state.json puls/bot/smc-state.json puls/bot/forex-state.json puls/bot/rsi2-state.json puls/bot/goldtrend-state.json puls/bot/linkbb-state.json puls/bot/eurusdrsi-state.json puls/bot/roc200-state.json puls/bot/goldbo-state.json puls/bot/orbfade-state.json puls/bot/emavwap-state.json puls/bot/sar-state.json puls/bot/etfpb-state.json puls/data
           git diff --cached --quiet || (git commit -m "Пулс бот: состојба на сигнали [skip ci]" && git push)
