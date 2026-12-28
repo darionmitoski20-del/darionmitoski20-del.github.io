@@ -2,11 +2,11 @@ name: Мем-бот (виртуелни пари)
 
 on:
   schedule:
-    - cron: '3-58/5 * * * *'
+    - cron: '13 */3 * * *'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['mem-bot/bot.mjs', '.github/workflows/mem-bot.yml']
+    paths: ['mem-bot/*.mjs', 'mem-bot/save.sh', '.github/workflows/mem-bot.yml']
 
 permissions:
   contents: write
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 190
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -36,16 +36,9 @@ jobs:
           elif [ "$code" != 2 ]; then
             exit "$code"
           fi
-      - name: Проверки
+      - name: Сесија (бара сигнали 45 мин, па следи до излез)
         run: node mem-bot/bot.mjs
         env:
           STATE_FILE: ${{ runner.temp }}/data/state.json
+          SAVE: mem-bot/save.sh
           NODE_OPTIONS: --dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=2000
-      - name: Зачувај ја состојбата
-        run: |
-          git config user.name "mem-bot"
-          git config user.email "mem-bot@users.noreply.github.com"
-          blob=$(git hash-object -w "$RUNNER_TEMP/data/state.json")
-          tree=$(printf '100644 blob %s\tstate.json\n' "$blob" | git mktree)
-          commit=$(git commit-tree "$tree" -m "Мем-бот: состојба [skip ci]")
-          git push --force origin "$commit:refs/heads/mem-bot-data"

@@ -1,10 +1,14 @@
 // Мем-бот: проба со виртуелни пари. Нема паричник и не праќа налози.
 import fs from "node:fs";
+import{execFileSync}from"node:child_process";
+import{rug}from"./rug.mjs";
 const START=120,COST=.015,API="https://api.dexscreener.com",FILE=process.env.STATE_FILE||"state.json";
-const CHECKS=Number(process.env.CHECKS||4),GAP=Number(process.env.GAP_MS||60000);
+// Една сесија: 45 мин бара сигнали, па ги следи отворените позиции додека не се затворат (најмногу уште ~2 часа).
+const VERSION=2,ENTRY=Number(process.env.ENTRY_MS||27e5),MAX=Number(process.env.MAX_MS||102e5),GAP=60000,GAP_OPEN=30000,GOAL=100;
 const now=()=>Date.now(),num=x=>{const n=Number(x);return Number.isFinite(n)?n:0};
 const book=()=>({cash:START,open:[],done:[],eq:[],peak:START,dd:0,cool:{}});
-const S=fs.existsSync(FILE)?JSON.parse(fs.readFileSync(FILE,"utf8")):{bot:book(),rnd:book(),funnel:null};
+const old=fs.existsSync(FILE)?JSON.parse(fs.readFileSync(FILE,"utf8")):null;
+const S=old?.v===VERSION?old:{v:VERSION,start:Date.now(),bot:book(),rnd:book(),funnel:null,rej:[],rugs:[0,0],addrs:old?.addrs}; // проба 1 е во proba-1.json
 let addrs=S.addrs||[],lastFind=0;
 async function get(p){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(API+p,{signal:c.signal});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
@@ -41,16 +45,31 @@ function manage(b,m){for(const p of [...b.open]){const t=m.get(p.a);if(!t){p.mis
   else if(p.top/p.inp>=1.1&&t.px<=p.top*.92)sell(b,p,"заштита на профит",t.px);else if(now()-p.t0>=72e5)sell(b,p,"истече време",t.px)}}
 function mark(b){const v=value(b);b.peak=Math.max(b.peak,v);b.dd=Math.max(b.dd,1-v/b.peak);b.eq.push([now(),+v.toFixed(3)]);
  if(b.eq.length>1500)b.eq=b.eq.filter((_,i)=>i%2===0||i===b.eq.length-1)}
-function trade(m){manage(S.bot,m);manage(S.rnd,m);const all=[...m.values()],ok=all.filter(safe),sig=ok.filter(signal).sort((x,y)=>y.v1/y.liq-x.v1/x.liq);let n=0;
- for(const t of sig)if(can(S.bot,t)&&buy(S.bot,t)){n++;const pool=ok.filter(x=>can(S.rnd,x));if(pool.length)buy(S.rnd,pool[Math.floor(Math.random()*pool.length)])}
- S.funnel=[all.length,ok.length,sig.length,n];mark(S.bot);mark(S.rnd)}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+async function trade(m,entries){manage(S.bot,m);manage(S.rnd,m);
+ const all=[...m.values()],ok=all.filter(safe),sig=ok.filter(signal).sort((x,y)=>y.v1/y.liq-x.v1/x.liq);let pass=0,n=0;
+ if(entries)for(const t of sig){if(!can(S.bot,t))continue;
+  const why=await rug(t);S.rugs[why?1:0]++;
+  if(why){S.bot.cool[t.a]=now()+6e5;S.rej.push({s:t.s,a:t.a,t:now(),why});S.rej=S.rej.slice(-60);continue}
+  pass++;if(!buy(S.bot,t))continue;n++;
+  // случајниот бот купува во истиот момент токен што ги поминал истите проверки
+  for(const x of[...shuffle(ok.filter(x=>x!==t&&can(S.rnd,x))).slice(0,8),t])if(can(S.rnd,x)&&(x===t||!await rug(x))){buy(S.rnd,x);break}}
+ S.funnel=[all.length,ok.length,sig.length,pass,n];mark(S.bot);mark(S.rnd)}
 
-
-let ok=0,error="";
-for(let i=0;i<CHECKS;i++){
- if(i)await new Promise(r=>setTimeout(r,GAP));
- try{trade(await liveMarket());ok++;console.log("проверка",i+1,S.funnel,value(S.bot).toFixed(2),value(S.rnd).toFixed(2))}
- catch(e){error=String(e?.message||e);console.log("грешка",error)}}
-for(const b of[S.bot,S.rnd])for(const a in b.cool)if(b.cool[a]<now())delete b.cool[a];
-S.addrs=addrs;S.status={at:now(),ok:ok>0,error:ok?"":error};if(ok)S.lastOk=now();
-fs.writeFileSync(FILE,JSON.stringify(S));
+const t00=Date.now(),held=()=>S.bot.open.length+S.rnd.open.length,finished=()=>S.bot.done.length>=GOAL;
+let ok=0,error="",saved=0;
+function save(){for(const b of[S.bot,S.rnd])for(const a in b.cool)if(b.cool[a]<now())delete b.cool[a];
+ S.addrs=addrs;S.finished=finished();S.status={at:now(),ok:!error,error};
+ fs.writeFileSync(FILE,JSON.stringify(S));saved=Date.now();
+ if(process.env.SAVE)try{execFileSync("bash",[process.env.SAVE],{stdio:"inherit"})}catch(e){console.log("снимањето не успа, ќе проба пак");return false}
+ return true}
+while(true){
+ const el=Date.now()-t00,entries=el<ENTRY&&!finished();
+ if(el>MAX||(!entries&&!held()))break;
+ const before=S.bot.done.length+S.rnd.done.length+held()*1000;
+ try{await trade(await liveMarket(),entries);ok++;error="";S.lastOk=now();console.log(new Date().toISOString().slice(11,19),S.funnel.join(" > "),value(S.bot).toFixed(2),value(S.rnd).toFixed(2),"отворени",held())}
+ catch(e){error=String(e?.message||e);console.log("грешка",error)}
+ if(Date.now()-saved>3e5||S.bot.done.length+S.rnd.done.length+held()*1000!==before)save();
+ await new Promise(r=>setTimeout(r,held()?GAP_OPEN:GAP))}
+for(const r of S.rej.slice(-15))console.log("одбиен",r.s,r.why);
+if(!save()&&!save())process.exitCode=1;

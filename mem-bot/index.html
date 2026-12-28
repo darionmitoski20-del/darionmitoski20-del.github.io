@@ -23,13 +23,18 @@ svg{width:100%;height:190px;display:block}a{color:var(--a)}
 <div class="two" id="sum"></div>
 <div class="card"><h2>Вредност на сметката</h2><div id="chart"></div></div>
 <div class="card"><h2>Последна проверка на токени</h2><div id="funnel" class="mut">Сè уште нема.</div></div>
+<div class="card"><h2>Rug Check: одбиени токени</h2><div class="scroll" id="rej"></div></div>
 <div class="card"><h2>Отворени позиции</h2><div class="scroll" id="open"></div></div>
 <div class="card"><h2>Завршени трејдови</h2><div class="scroll" id="done"></div></div>
+<div class="card"><h2>Проба 1 (19–27 декември 2026)</h2>
+<p>Почеток $120. Главен бот: $56,79 (−53%, 22 трејда, 4 добитни). Случаен бот: $111,53 (−7%, 22 трејда, 5 добитни).</p>
+<p class="mut">Не е фер тест: GitHub го пушташе на околу 5 часа, па стопот од −8% во просек фаќаше −35%. Затоа пробата 2 почна одново. <a href="proba-1.json">Сите податоци</a></p></div>
 <div class="card"><h2>Правила</h2>
 <p>Ботот купува токен на Solana што паднал барем 8% за еден час, а во последните 5 минути расте меѓу 1,5% и 15% со повеќе купувања отколку продажби.</p>
 <p>Пред тоа токенот мора да има ликвидност над $25.000 и барем 3% од пазарната вредност, промет над $20.000 за еден час, старост над 30 минути и барем 20 продажби за еден час.</p>
 <p>Влегува со 10% од сметката, најмногу 4 позиции. Излегува на −8%, на 8% под врвот откако ќе помине +10%, по 2 часа, или ако ликвидноста падне за 40%. Ако цената ја нема барем 30 минути, се брои како целосна загуба.</p>
-<p>GitHub го пушта ботот на околу 5 минути, понекогаш поретко. Меѓу проверките цената може да падне многу под −8%.</p>
+<p><b>Rug Check</b> пред секое купување (rugcheck.xyz): да не може да се создаваат нови токени или да се замрзнуваат паричници, барем 90% од ликвидноста да е заклучена или уништена, еден паричник да држи најмногу 10%, а првите десет заедно најмногу 30%. Ако нема податоци, не купува. Ова го намалува ризикот, но не фаќа секоја измама.</p>
+<p>Ботот работи во сесии, закажани на 3 часа (GitHub понекогаш доцни). Во секоја 45 минути бара сигнали, проверува на 1 минута, а додека има отворена позиција на 30 секунди. Сесијата трае додека не се затворат позициите. Меѓу сесиите не купува. Пробата застанува на 100 завршени трејдови.</p>
 <p>Секое купување и продавање чини 1,5% плус влијанието на износот врз цената. Овие трошоци се претпоставка.</p>
 <p><b>Случајниот бот</b> купува во истиот момент, со истите излези, но случаен токен што ги поминал истите безбедносни проверки. Ако главниот бот не е подобар од него, правилото за влез не вреди.</p></div>
 </main><script>"use strict";
@@ -44,8 +49,9 @@ const value=(b)=>b.cash+b.open.reduce((s,p)=>s+p.q*p.last*(1-cost(p.q*p.last,p.l
 function render(){
  $("sum").innerHTML=[["bot","Главен бот","--a"],["rnd","Случаен бот","--b"]].map(([k,n,c])=>{const b=S[k],v=value(b),d=b.done,w=d.filter(x=>x.pnl>0).length,tot=d.reduce((s,x)=>s+x.pnl,0),best=d.map(x=>x.pnl).sort((x,y)=>y-x).slice(0,3).reduce((s,x)=>s+Math.max(0,x),0);
   return `<div class="card"><h2><span class="key" style="background:var(${c})"></span>${n}</h2><div class="big">${usd(v)}</div><div class="${cls(v-START)}">${pct(v/START-1)}</div><dl><dt>Завршени трејдови</dt><dd>${d.length}</dd><dt>Добитни</dt><dd>${d.length?Math.round(w/d.length*100)+"%":"–"}</dd><dt>Најголем пад</dt><dd>${(b.dd*100).toFixed(1)}%</dd><dt>Завршен профит</dt><dd>${usd(tot)}</dd><dt>Без трите најдобри</dt><dd>${d.length>3?usd(tot-best):"–"}</dd></dl></div>`}).join("")+(S.bot.done.length<100?`<p class="mut" style="grid-column:1/-1;margin:0">Под 100 завршени трејдови разликата лесно може да биде среќа.</p>`:"");
- if(S.funnel)$("funnel").textContent=`Проверени: ${S.funnel[0]} → безбедносни проверки поминаа: ${S.funnel[1]} → сигнал за купување: ${S.funnel[2]} → купени: ${S.funnel[3]}`;
+ if(S.funnel)$("funnel").textContent=`Проверени: ${S.funnel[0]} → безбедносни проверки поминаа: ${S.funnel[1]} → сигнал за купување: ${S.funnel[2]} → поминаа Rug Check: ${S.funnel[3]} → купени: ${S.funnel[4]}`;
  chart();const link=x=>x.a.startsWith("DEMO")?esc(x.s):`<a target="_blank" rel="noopener" href="https://dexscreener.com/solana/${encodeURIComponent(x.a)}">${esc(x.s)}</a>`;
+ const J=S.rej||[],G=S.rugs||[0,0];$("rej").innerHTML=`<p class="mut">Вкупно: ${G[0]} поминаа, ${G[1]} одбиени.</p>`+(J.length?`<table><tr><th>Токен</th><th>Зошто</th></tr>${J.slice(-15).reverse().map(x=>`<tr><td>${link(x)}</td><td>${esc(x.why)}</td></tr>`).join("")}</table>`:"");
  const O=[["Главен",S.bot],["Случаен",S.rnd]];
  const o=O.flatMap(([n,b])=>b.open.map(p=>`<tr><td>${n}</td><td>${link(p)}</td><td>${usd(p.size)}</td><td class="${cls(p.last/p.inp-1)}">${pct(p.last/p.inp-1)}</td><td>${Math.round((now0()-p.t0)/6e4)} мин</td></tr>`));
  $("open").innerHTML=o.length?`<table><tr><th>Бот</th><th>Токен</th><th>Влог</th><th>Цена</th><th>Трае</th></tr>${o.join("")}</table>`:'<span class="mut">Нема. Ботот чека сигнал.</span>';
@@ -61,10 +67,10 @@ $("csv").onclick=()=>{const q=s=>{s=String(s);if(/^[=+\-@]/.test(s)&&isNaN(s))s=
 
 async function refresh(){try{const r=await fetch(DATA+"?t="+Math.floor(Date.now()/6e4),{cache:"no-store"});
   if(r.status===404){$("status").textContent="Го чека првото пуштање на GitHub.";return render()}
-  if(!r.ok)throw Error("HTTP "+r.status);S=await r.json();
+  if(!r.ok)throw Error("HTTP "+r.status);const N=await r.json();if(N.v!==2){$("status").textContent="Проба 2: ја чека првата сесија на GitHub.";return render()}S=N;
   const late=S.lastOk?Math.round((Date.now()-S.lastOk)/6e4):null;
-  $("status").textContent=late===null?"Сè уште нема успешна проверка.":"Последна успешна проверка: пред "+late+" мин.";
-  $("msg").textContent=!S.status?.ok?"Последното пуштање не доби цени од DexScreener ("+(S.status?.error||"?")+"). Ќе проба пак само.":late>60?"Ботот не се јавил повеќе од еден час. Провери го табот Actions на GitHub.":"";
+  $("status").textContent=late===null?"Сè уште нема успешна проверка.":(late<=10?"Работи сега. ":"Чека следна сесија. ")+"Последна успешна проверка: пред "+late+" мин.";
+  $("msg").textContent=!S.status?.ok?"Последното пуштање не доби цени од DexScreener ("+(S.status?.error||"?")+"). Ќе проба пак само.":S.finished?"Пробата заврши: 100 трејдови.":late>720?"Ботот не се јавил повеќе од 12 часа. Провери го табот Actions на GitHub.":"";
  }catch(e){$("msg").textContent="Не се вчита состојбата ("+e.message+")."}render()}
 $("refresh").onclick=refresh;refresh();setInterval(refresh,120000);
 </script></body></html>
