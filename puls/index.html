@@ -92,7 +92,7 @@ details[open]>summary{margin-bottom:14px}
 .inval{font-size:14px;border-top:1px solid var(--line);padding-top:14px}
 </style>
 <nav class="partsnav" aria-label="Делови"><div class="wrap navin">
-<a href="#overview">📋 Преглед</a><a href="#sizer">📐 Големина</a><a href="#botstats">📈 Пулс</a><a href="#milos">🔵 Милош</a><a href="#breakout">🟣 Пробив</a><a href="#orb">🟠 Опсег</a><a href="#ema3">🟤 3 EMA</a><a href="#smc">🧩 4 парчиња</a><a href="#forex">💱 Форекс</a><a href="#sar">🟡 Злато SAR</a><a href="#rsi2">⚪ RSI2</a><a href="#goldtrend">🟠 Злато</a><a href="#linkbb">🔗 LINK</a><a href="#eurusdrsi">💶 EUR/USD</a><a href="#roc200">🧭 Моментум</a><a href="#goldbo">🥇 Злато 15 мин</a><a href="#orbfade">🪤 Лажен пробив</a><a href="#emavwap">〰️ 9 EMA × VWAP</a><a href="#ai">🤖 AI</a><a href="#versions">🧾 Верзии</a>
+<a href="#overview">📋 Преглед</a><a href="#sizer">📐 Големина</a><a href="#botstats">📈 Пулс</a><a href="#milos">🔵 Милош</a><a href="#breakout">🟣 Пробив</a><a href="#orb">🟠 Опсег</a><a href="#ema3">🟤 3 EMA</a><a href="#smc">🧩 4 парчиња</a><a href="#forex">💱 Форекс</a><a href="#sar">🟡 Злато SAR</a><a href="#rsi2">⚪ RSI2</a><a href="#goldtrend">🟠 Злато</a><a href="#linkbb">🔗 LINK</a><a href="#eurusdrsi">💶 EUR/USD</a><a href="#roc200">🧭 Моментум</a><a href="#goldbo">🥇 Злато 15 мин</a><a href="#orbfade">🪤 Лажен пробив</a><a href="#emavwap">〰️ 9 EMA × VWAP</a><a href="#skener">🔎 Скенер</a><a href="#ai">🤖 AI</a><a href="#versions">🧾 Верзии</a>
 </div></nav>
 <main class="wrap">
 <section class="hero">
@@ -469,6 +469,20 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Сигнал</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="evhist"></tbody></table></div>
   <p class="mute" id="evupd" style="margin-top:10px;font-size:13px"></p>
+</details></section>
+<section class="bt" id="skener">
+  <details><summary><h2>🔎 Скенер S&amp;P 500 <span class="badge b-mid">Само следење</span></h2></summary>
+  <p class="mute" style="margin-bottom:12px">Еднаш дневно пред отворање на берзата ботот ги проверува сите акции од S&amp;P 500 и праќа едно резиме со најмногу 5 акции. Поени (најмногу 100): пробив на врв 30, волумен 20, купувања од директори (SEC Form 4) 20, заработка над очекуваната 20, свежи вести 10. Од 60 поени е „истражи“, од 40 „следи“. Филтерот исфрла: заработка во следните 7 дена, голем долг, мала ликвидност, преголеми скокови и веќе прерастегната цена. Стоп 2×ATR, цел 2R, најмногу 20 дена.</p>
+  <p class="mute" style="margin-bottom:12px"><b>Доказ (недоволен):</b> тестирани се само цената и волуменот, на 4 акции од крајот на 2023 до 2026, со провизија 0,2%: 26 трејдови, 58% во плус, просек +0,47R (интервал −0,05…+0,98). Скоро сè е од 2024, а 2026 е во минус. Тоа се 4 денес познати акции, па резултатот е поубав од реалноста. Директорите, заработката и вестите не се тестирани. Затоа изборот се следи само на хартија.</p>
+  <div class="stats" id="skstats"><div><div class="big">—</div><div>се вчитува…</div></div></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последен скен</h3>
+  <p class="mute" id="skinfo" style="font-size:13px"></p>
+  <div id="sktop"></div>
+  <p class="mute" id="skout" style="margin-top:12px;font-size:14px"></p>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Се следат на хартија</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Акција</th><th>Влез</th><th>Стоп</th><th>Цел</th></tr></thead><tbody id="skopen"></tbody></table></div>
+  <h3 style="font:500 15px Inter;color:var(--mute);margin:20px 0 8px">Последни затворени</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Акција</th><th>Исход</th><th>Промена</th><th>R со провизии</th><th>Затворен</th></tr></thead><tbody id="skhist"></tbody></table></div>
 </details></section>
 <section class="bt" id="versions">
   <details><summary><h2>Дневник на верзии</h2></summary>
@@ -981,6 +995,22 @@ async function loadAI(){
   }catch(e){$('aistats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
 }
 loadAI();setInterval(loadAI,300000);
+async function loadSk(){
+  const sg=x=>(x>=0?'+':'')+x.toFixed(1),p=x=>x?'$'+(+x).toFixed(2):'—',dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
+  const a=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--rose)">${esc(t)}</a>`:'';
+  try{
+    const r=await fetch('bot/skener-state.json',{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json(),H=S.history||[],O=S.open||[],C=S.scan;
+    const w=H.filter(x=>x.rNet>0).length,sum=H.reduce((s,x)=>s+x.rNet,0);
+    $('skstats').innerHTML=[[H.length?Math.round(w/H.length*100)+'%':'—','во плус'],[sg(sum)+'R','вкупно, со провизии'],[`${w} / ${H.length-w}`,'плус / минус'],[O.length,'се следат']].map(([x,y])=>`<div><div class="big">${x}</div><div>${y}</div></div>`).join('');
+    $('skinfo').textContent=C?`Цени од затворањето на ${C.asOf.split('-').reverse().join('.')} · проверени ${C.checked} акции, ${C.cand} кандидати · ${dt(C.at)}${C.errs.length?' · нецелосни податоци: '+C.errs.join(', '):''}`:'Првото резиме ќе се појави следниот работен ден пред отворање.';
+    $('sktop').innerHTML=C?(C.top.map(u=>`<div style="padding:14px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:12px"><b>${esc(u.sym)} <span class="mute" style="font-weight:400">${esc(u.name)}</span></b><span style="white-space:nowrap">${u.lab==='deep'?'🔬 Истражи':'👀 Следи'} · ${+u.score}</span></div><div style="font-size:14px;margin:4px 0">${esc(u.why.join(' · '))}</div><div class="mute" style="font-size:14px">Цена ${p(u.entry)} · стоп ${p(u.stop)} · цел ${p(u.tgt)}${u.inval?' · не важи под '+p(u.inval):''}</div>${u.warn.length?`<div class="dn" style="font-size:14px">⚠️ ${esc(u.warn.join('; '))}</div>`:''}<div style="font-size:14px">${[a(u.link,'Графикон'),a(u.sec,'SEC Form 4'),...u.news.map(n=>a(n.u,n.t))].filter(Boolean).join(' · ')}</div></div>`).join('')||'<p class="mute">Ниту една акција не помина.</p>'):'';
+    $('skout').textContent=C&&C.out.length?'⛔ Исфрлени: '+C.out.map(u=>`${u.sym} (${u.why.join(', ')})`).join(' · '):'';
+    $('skopen').innerHTML=O.length?O.map(o=>`<tr><td><b>${esc(o.coin)}</b></td><td>${o.entry?p(o.entry):'на следното отворање'}</td><td>${p(o.stop)}</td><td>${p(o.tgt)}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">Нема.</td></tr>';
+    const R={win:['🎯 Цел','up'],loss:['🛑 Стоп','dn'],expired:['⏰ Истечен','wt']};
+    $('skhist').innerHTML=H.length?H.slice(-12).reverse().map(h=>`<tr><td><b>${esc(h.coin)}</b></td><td class="${R[h.res][1]}">${R[h.res][0]}</td><td>${sg(h.pct)}%</td><td>${sg(h.rNet)}R</td><td>${dt(h.closedAt)}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">Сè уште нема затворени.</td></tr>';
+  }catch(e){$('skstats').innerHTML='<div><div class="big">—</div><div>Статистиката се гледа на објавената страница.</div></div>'}
+}
+loadSk();setInterval(loadSk,300000);
 (async function loadVersions(){
   try{const r=await fetch('changelog.json',{cache:'no-store'});if(!r.ok)throw 0;const L=await r.json();
     $('verlist').innerHTML=L.map(x=>`<div style="padding:12px 0;border-top:1px solid var(--line,#ffffff1a)"><div class="mute" style="font-size:13px">${esc(x.date)} · ${esc(x.who)}</div><div style="font-weight:600;margin:2px 0 6px">${esc(x.title)}</div><div style="margin-bottom:4px"><b>Што:</b> ${esc(x.what)}</div><div class="mute" style="margin-bottom:4px"><b>Зошто:</b> ${esc(x.why)}</div><div class="mute"><b>Доказ:</b> ${esc(x.evidence)}</div></div>`).join('');
@@ -990,7 +1020,7 @@ loadAI();setInterval(loadAI,300000);
 
 /* ---------- преглед по делови + отворање на блок од врска ---------- */
 (function(){
-  const PARTS=[['📈 Пулс (главна)','botstats','state.json'],['🔵 Милош','milos','milos-state.json','нови сигнали исклучени'],['🟣 Пробив акции','breakout','breakout-state.json'],['🟠 Опсег акции','orb','orb-state.json','нови сигнали исклучени'],['🟤 3 EMA крипто','ema3','ema3-state.json'],['🧩 4 парчиња','smc','smc-state.json'],['💱 Форекс 3 EMA','forex','forex-state.json'],['🟡 Злато SAR','sar','sar-state.json'],['⚪ RSI2 акции','rsi2','rsi2-state.json'],['🟠 Злато Пулс-тренд','goldtrend','goldtrend-state.json'],['🔗 LINK Боленџер','linkbb','linkbb-state.json'],['💶 EUR/USD RSI','eurusdrsi','eurusdrsi-state.json'],['🧭 Моментум EMA200','roc200','roc200-state.json'],['🥇 Злато пробив 15 мин','goldbo','goldbo-state.json'],['🪤 Лажен пробив QQQ','orbfade','orbfade-state.json','негативен тест, само следење'],['〰️ 9 EMA × VWAP QQQ','emavwap','emavwap-state.json','негативен тест, само следење'],['🤖 AI анализа','ai','ai-state.json','неактивно, нема OpenAI клуч']];
+  const PARTS=[['📈 Пулс (главна)','botstats','state.json'],['🔵 Милош','milos','milos-state.json','нови сигнали исклучени'],['🟣 Пробив акции','breakout','breakout-state.json'],['🟠 Опсег акции','orb','orb-state.json','нови сигнали исклучени'],['🟤 3 EMA крипто','ema3','ema3-state.json'],['🧩 4 парчиња','smc','smc-state.json'],['💱 Форекс 3 EMA','forex','forex-state.json'],['🟡 Злато SAR','sar','sar-state.json'],['⚪ RSI2 акции','rsi2','rsi2-state.json'],['🟠 Злато Пулс-тренд','goldtrend','goldtrend-state.json'],['🔗 LINK Боленџер','linkbb','linkbb-state.json'],['💶 EUR/USD RSI','eurusdrsi','eurusdrsi-state.json'],['🧭 Моментум EMA200','roc200','roc200-state.json'],['🥇 Злато пробив 15 мин','goldbo','goldbo-state.json'],['🪤 Лажен пробив QQQ','orbfade','orbfade-state.json','негативен тест, само следење'],['〰️ 9 EMA × VWAP QQQ','emavwap','emavwap-state.json','негативен тест, само следење'],['🔎 Скенер S&P 500','skener','skener-state.json','само следење'],['🤖 AI анализа','ai','ai-state.json','неактивно, нема OpenAI клуч']];
   const f1=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(1).replace('.',',');
   async function ov(){
     const el=document.getElementById('ovlist');if(!el)return;
